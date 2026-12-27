@@ -478,5 +478,22 @@
     "appraisal": null,
     "status": "Active",
     "notes": ""
-  }
-]
+  },
+
+{
+  "employee_id": "9126",
+  "name": "Adonis JR Simbol Hipolito",
+  "location": "Jeddah Factory",
+  "department": "Deco",
+  "position": "Trainer",
+  "joining_date": null,
+  "nationality": "Filipino",
+  "contact_number": null,
+  "iqama_number": null,
+  "iqama_expiry": null,
+  "baladiya_details": null,
+  "appraisal": null,
+  "status": "Active",
+  "notes": "Accommodation: Room 1, Bed 2 - Occupied"
+}
+  ]
