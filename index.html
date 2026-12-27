@@ -56,6 +56,17 @@ tr:hover td{background:#fcfbf9}
 .placeholder h3{font:18px Georgia;color:var(--navy)}
 .foot{font-size:10px;color:var(--muted);padding:14px}
 .empty{text-align:center;padding:30px;color:var(--muted)}
+
+.admin-content{padding:20px}
+.admin-form{display:grid;gap:9px;max-width:440px;margin-top:18px}
+.admin-form label{font-size:11px;font-weight:bold;color:var(--navy)}
+.admin-form input{width:100%;font-size:13px}
+.admin-form .btn{justify-self:start;min-width:120px;margin-top:5px}
+.admin-status{font-size:12px;color:var(--muted);min-height:18px}
+.admin-status.error{color:var(--red)}
+.admin-status.success{color:var(--sage)}
+#adminSessionPanel h3{font:19px Georgia;color:var(--navy);margin:22px 0 8px}
+
 @media(max-width:900px){
 .shell{grid-template-columns:1fr}
 .side{height:auto;position:relative;padding:10px}
@@ -191,8 +202,28 @@ tr:hover td{background:#fcfbf9}
 </section>
 
 <section id="admin" class="section">
-<div class="eyebrow">ACCESS CONTROL</div><div class="h1">Admin Settings</div>
-<div class="panel"><div class="placeholder"><h3>Admin-only workspace</h3>This page is a public read-only view. No login, editing or administration controls are enabled here.</div></div>
+<div class="eyebrow">ACCESS CONTROL</div>
+<div class="h1">Admin Settings</div>
+<div class="panel admin-panel">
+  <div class="panelhead"><h2>Administrator Login</h2><span class="sub">Restricted access</span></div>
+  <div class="admin-content">
+    <p class="sub">Sign in using the authorised Munch Bakery administrator account.</p>
+    <form id="adminLoginForm" class="admin-form">
+      <label for="adminEmail">Administrator email</label>
+      <input id="adminEmail" type="email" autocomplete="username" value="spicypie07@gmail.com" required>
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter Supabase account password" required>
+      <button class="btn" id="adminLoginButton" type="submit">Sign In</button>
+      <p id="adminLoginStatus" class="admin-status" role="status" aria-live="polite">Not signed in.</p>
+    </form>
+    <div id="adminSessionPanel" hidden>
+      <div class="notice"><b>Authenticated:</b> <span id="adminSignedInEmail"></span><br>Supabase has accepted this authorised administrator session.</div>
+      <h3>Administration workspace</h3>
+      <p class="sub">Authentication is active. Employee editing, accommodation management, appraisal tools and privacy controls still need their own protected interface before they can be used.</p>
+      <button class="btn" id="adminSignOutButton" type="button">Sign Out</button>
+    </div>
+  </div>
+</div>
 </section>
 
 <div class="foot">Munch Bakery · Original brand palette · Times New Roman employee data</div>
@@ -368,6 +399,82 @@ document.getElementById("reset").addEventListener("click", () => {
   document.getElementById("loc").value = "";
   document.getElementById("dept").value = "";
   render();
+});
+
+/* Supabase administrator authentication */
+const ADMIN_EMAIL = "spicypie07@gmail.com";
+let adminAccessToken = null;
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminLoginStatus = document.getElementById("adminLoginStatus");
+const adminSessionPanel = document.getElementById("adminSessionPanel");
+
+function setAdminStatus(message, kind) {
+  adminLoginStatus.textContent = message;
+  adminLoginStatus.className = "admin-status" + (kind ? " " + kind : "");
+}
+
+adminLoginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+  const password = document.getElementById("adminPassword").value;
+  const button = document.getElementById("adminLoginButton");
+  if (email !== ADMIN_EMAIL) {
+    setAdminStatus("Access denied. This email is not authorised.", "error");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Signing in…";
+  setAdminStatus("Checking credentials…");
+  try {
+    const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.access_token || !result.user) {
+      throw new Error(result.msg || result.message || result.error_description || "Email or password is incorrect.");
+    }
+    if (String(result.user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+      await fetch(SUPABASE_URL + "/auth/v1/logout", {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + result.access_token }
+      }).catch(() => {});
+      throw new Error("This account is not authorised for administration.");
+    }
+    adminAccessToken = result.access_token;
+    document.getElementById("adminSignedInEmail").textContent = ADMIN_EMAIL;
+    document.getElementById("adminPassword").value = "";
+    adminLoginForm.hidden = true;
+    adminSessionPanel.hidden = false;
+    setAdminStatus("Signed in successfully.", "success");
+  } catch (error) {
+    setAdminStatus(error.message || "Unable to sign in. Please try again.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign In";
+  }
+});
+
+document.getElementById("adminSignOutButton").addEventListener("click", async () => {
+  const token = adminAccessToken;
+  adminAccessToken = null;
+  document.getElementById("adminPassword").value = "";
+  adminSessionPanel.hidden = true;
+  adminLoginForm.hidden = false;
+  setAdminStatus("Signing out…");
+  try {
+    if (token) {
+      const response = await fetch(SUPABASE_URL + "/auth/v1/logout", {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + token }
+      });
+      if (!response.ok) throw new Error("Supabase sign-out could not be confirmed.");
+    }
+    setAdminStatus("You are signed out.", "success");
+  } catch (error) {
+    setAdminStatus(error.message, "error");
+  }
 });
 
 /* Start dashboard */
