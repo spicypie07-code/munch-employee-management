@@ -214,7 +214,18 @@ tr:hover td{background:#fcfbf9}
       <label for="adminPassword">Password</label>
       <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter Supabase account password" required>
       <button class="btn" id="adminLoginButton" type="submit">Sign In</button>
+      <button class="btn btn-secondary" id="adminForgotPasswordButton" type="button">Forgot password?</button>
       <p id="adminLoginStatus" class="admin-status" role="status" aria-live="polite">Not signed in.</p>
+    </form>
+    <form id="adminRecoveryForm" class="admin-form" hidden>
+      <h3>Set a new password</h3>
+      <p class="sub">Enter a new password for your administrator account.</p>
+      <label for="adminNewPassword">New password</label>
+      <input id="adminNewPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="adminConfirmPassword">Confirm new password</label>
+      <input id="adminConfirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn" id="adminSavePasswordButton" type="submit">Save New Password</button>
+      <p id="adminRecoveryStatus" class="admin-status" role="status" aria-live="polite"></p>
     </form>
     <div id="adminSessionPanel" hidden>
       <div class="notice"><b>Authenticated:</b> <span id="adminSignedInEmail"></span><br>Supabase has accepted this authorised administrator session.</div>
@@ -407,11 +418,109 @@ let adminAccessToken = null;
 const adminLoginForm = document.getElementById("adminLoginForm");
 const adminLoginStatus = document.getElementById("adminLoginStatus");
 const adminSessionPanel = document.getElementById("adminSessionPanel");
+const adminRecoveryForm = document.getElementById("adminRecoveryForm");
+const recoveryRedirectUrl = "https://spicypie07-code.github.io/munch-employee-management/";
 
 function setAdminStatus(message, kind) {
   adminLoginStatus.textContent = message;
   adminLoginStatus.className = "admin-status" + (kind ? " " + kind : "");
 }
+
+document.getElementById("adminForgotPasswordButton").addEventListener("click", async () => {
+  const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+  if (email !== ADMIN_EMAIL) {
+    setAdminStatus("Enter the authorised administrator email first.", "error");
+    return;
+  }
+  const button = document.getElementById("adminForgotPasswordButton");
+  button.disabled = true;
+  button.textContent = "Sending reset email…";
+  setAdminStatus("Requesting password reset…");
+  try {
+    const response = await fetch(SUPABASE_URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent(recoveryRedirectUrl), {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email })
+    });
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.msg || result.message || "Could not send reset email. Check Supabase URL Configuration.");
+    }
+    setAdminStatus("Password reset email requested. Check your Gmail inbox and Spam folder.", "success");
+  } catch (error) {
+    setAdminStatus(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Forgot password?";
+  }
+});
+
+function checkRecoveryLink() {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  if (params.get("type") !== "recovery" || !params.get("access_token")) return;
+  adminAccessToken = params.get("access_token");
+  adminLoginForm.hidden = true;
+  adminRecoveryForm.hidden = false;
+  setAdminStatus("Recovery link verified. Set your new password below.", "success");
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+
+adminRecoveryForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const password = document.getElementById("adminNewPassword").value;
+  const confirm = document.getElementById("adminConfirmPassword").value;
+  const button = document.getElementById("adminSavePasswordButton");
+  const status = document.getElementById("adminRecoveryStatus");
+  if (password.length < 8) {
+    status.textContent = "Use at least 8 characters.";
+    status.className = "admin-status error";
+    return;
+  }
+  if (password !== confirm) {
+    status.textContent = "The passwords do not match.";
+    status.className = "admin-status error";
+    return;
+  }
+  if (!adminAccessToken) {
+    status.textContent = "Recovery session missing or expired. Request a new reset email.";
+    status.className = "admin-status error";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Saving…";
+  try {
+    const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      method: "PUT",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + adminAccessToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ password })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.msg || result.message || "Password update failed.");
+    const token = adminAccessToken;
+    adminAccessToken = null;
+    await fetch(SUPABASE_URL + "/auth/v1/logout", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + token }
+    }).catch(() => {});
+    adminRecoveryForm.hidden = true;
+    adminLoginForm.hidden = false;
+    document.getElementById("adminNewPassword").value = "";
+    document.getElementById("adminConfirmPassword").value = "";
+    setAdminStatus("Password changed successfully. Please sign in with your new password.", "success");
+  } catch (error) {
+    status.textContent = error.message;
+    status.className = "admin-status error";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save New Password";
+  }
+});
+
+checkRecoveryLink();
 
 adminLoginForm.addEventListener("submit", async event => {
   event.preventDefault();
