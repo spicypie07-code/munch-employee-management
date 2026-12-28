@@ -132,13 +132,13 @@ tr:hover td{background:#fcfbf9}
 <span>Occasion Cake</span><span>Character Cake</span><span>Other Orders</span><span>Styro</span><span>Baker</span><span>Trainer</span><span>Deco</span>
 </div>
 <div class="notice">
-<b>Privacy notice:</b> This public dashboard loads employee fields permitted by the Supabase viewer function. Contact numbers and Iqama details remain hidden according to database privacy settings.
+<b>Public directory:</b> Mobile numbers and Iqama / ID details are displayed when the Supabase public viewer function returns them. Keep this page restricted to the intended audience and confirm employee authorisation before sharing the link.
 </div>
 <div class="panel">
 <div class="panelhead"><h2>Employee snapshot</h2><span id="overviewcount" class="sub">Loading…</span></div>
 <div class="tablewrap">
 <table>
-<thead><tr><th>EMPLOYEE NAME</th><th>ID</th><th>LOCATION</th><th>DEPARTMENT</th><th>POSITION</th><th>NATIONALITY</th></tr></thead>
+<thead><tr><th>EMPLOYEE NAME</th><th>ID</th><th>LOCATION</th><th>DEPARTMENT</th><th>POSITION</th><th>NATIONALITY</th><th>MOBILE</th><th>IQAMA / ID</th></tr></thead>
 <tbody id="overviewbody"><tr><td colspan="6" class="empty">Connecting to database…</td></tr></tbody>
 </table>
 </div>
@@ -162,27 +162,30 @@ tr:hover td{background:#fcfbf9}
 </div>
 <div class="tablewrap">
 <table>
-<thead><tr><th>EMPLOYEE NAME</th><th>ID</th><th>LOCATION</th><th>DEPARTMENT</th><th>POSITION</th><th>JOINING DATE</th><th>NATIONALITY</th></tr></thead>
+<thead><tr><th>EMPLOYEE NAME</th><th>ID</th><th>LOCATION</th><th>DEPARTMENT</th><th>POSITION</th><th>JOINING DATE</th><th>NATIONALITY</th><th>MOBILE NUMBER</th><th>IQAMA / ID</th></tr></thead>
 <tbody id="tbody"><tr><td colspan="7" class="empty">Loading roster…</td></tr></tbody>
 </table>
 </div>
-<div class="foot">Times New Roman · Employee details · Public-safe read-only directory</div>
+<div class="foot">Times New Roman · Employee details · Public employee directory · contact and ID visibility enabled</div>
 </div>
 </section>
 
 <section id="rooms" class="section">
 <div class="eyebrow">ACCOMMODATION</div><div class="h1">Room Matrix</div>
-<div class="panel"><div class="placeholder"><h3>Room and bed allocation</h3>Room allocation data will appear here after the accommodation register is connected to the dashboard.</div></div>
+<p class="sub">Room-wise bed allocation and employee details.</p>
+<div class="panel"><div class="panelhead"><h2>Room occupancy</h2><span id="roomCount" class="sub">Loading…</span></div><div class="tablewrap"><table><thead><tr><th>ROOM</th><th>BED</th><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>LOCATION</th><th>MOBILE</th></tr></thead><tbody id="roomBody"><tr><td colspan="6" class="empty">Loading accommodation…</td></tr></tbody></table></div></div>
 </section>
 
 <section id="residents" class="section">
 <div class="eyebrow">ACCOMMODATION</div><div class="h1">Resident Directory</div>
-<div class="panel"><div class="placeholder"><h3>Company accommodation residents</h3>Resident details require accommodation records in the database.</div></div>
+<p class="sub">Employees living in company accommodation.</p>
+<div class="panel"><div class="panelhead"><h2>Residents</h2><span id="residentCount" class="sub">Loading…</span></div><div class="tablewrap"><table><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>LOCATION</th><th>ROOM</th><th>BED</th><th>MOBILE</th><th>IQAMA / ID</th></tr></thead><tbody id="residentBody"><tr><td colspan="7" class="empty">Loading residents…</td></tr></tbody></table></div></div>
 </section>
 
 <section id="outside" class="section">
 <div class="eyebrow">WORKFORCE</div><div class="h1">Outside Staff</div>
-<div class="panel"><div class="placeholder"><h3>Employees living outside company accommodation</h3>This section requires accommodation status records.</div></div>
+<p class="sub">Employees recorded as living outside company accommodation.</p>
+<div class="panel"><div class="panelhead"><h2>Outside staff</h2><span id="outsideCount" class="sub">Loading…</span></div><div class="tablewrap"><table><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>LOCATION</th><th>DEPARTMENT</th><th>MOBILE</th><th>IQAMA / ID</th></tr></thead><tbody id="outsideBody"><tr><td colspan="6" class="empty">Loading outside staff…</td></tr></tbody></table></div></div>
 </section>
 
 <section id="compliance" class="section">
@@ -314,9 +317,11 @@ function render() {
         '</td><td>' + tag(employee.department) +
         '</td><td>' + esc(employee.position) +
         '</td><td>' + dateFmt(employee.joining_date) +
-        '</td><td>' + esc(employee.nationality) + '</td></tr>'
+        '</td><td>' + esc(employee.nationality) +
+        '</td><td>' + esc(employee.contact_number) +
+        '</td><td>' + esc(employee.iqama_number) + '</td></tr>'
       ).join("")
-    : '<tr><td colspan="7" class="empty">No matching employees found.</td></tr>';
+    : '<tr><td colspan="9" class="empty">No matching employees found.</td></tr>';
 }
 
 function showError(message) {
@@ -324,10 +329,10 @@ function showError(message) {
   document.getElementById("overviewcount").textContent = "Data unavailable";
 
   document.getElementById("overviewbody").innerHTML =
-    '<tr><td colspan="6" class="empty">' + esc(message) + '</td></tr>';
+    '<tr><td colspan="8" class="empty">' + esc(message) + '</td></tr>';
 
   document.getElementById("tbody").innerHTML =
-    '<tr><td colspan="7" class="empty">Could not load employee records.</td></tr>';
+    '<tr><td colspan="9" class="empty">Could not load employee records.</td></tr>';
 
   document.getElementById("total").textContent = "—";
   document.getElementById("jed").textContent = "—";
@@ -388,11 +393,14 @@ async function loadEmployees() {
             '</td><td>' + esc(employee.location) +
             '</td><td>' + tag(employee.department) +
             '</td><td>' + esc(employee.position) +
-            '</td><td>' + esc(employee.nationality) + '</td></tr>'
+            '</td><td>' + esc(employee.nationality) +
+            '</td><td>' + esc(employee.contact_number) +
+            '</td><td>' + esc(employee.iqama_number) + '</td></tr>'
           ).join("")
         : '<tr><td colspan="6" class="empty">No employee records found in Supabase.</td></tr>';
 
     render();
+    await loadAccommodation();
 
     document.getElementById("sync").textContent =
       "SUPABASE CONNECTED · " + employees.length + " RECORDS";
@@ -400,6 +408,37 @@ async function loadEmployees() {
   } catch (error) {
     console.error("Munch dashboard error:", error);
     showError(error.message || "Unable to connect to the database.");
+  }
+}
+
+/* Public accommodation directory. The RPC must expose only the fields approved for public viewing. */
+let accommodationRows = [];
+async function loadAccommodation() {
+  const ids = ["roomBody", "residentBody", "outsideBody"];
+  try {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/viewer_accommodation", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" },
+      body: "{}", cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Accommodation RPC HTTP " + response.status + ": " + (await response.text()).slice(0,180));
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("viewer_accommodation did not return an array.");
+    accommodationRows = data;
+    const residents = data.filter(x => String(x.living_status || "").toLowerCase() === "resident");
+    const outside = data.filter(x => String(x.living_status || "").toLowerCase() === "outside");
+    const byRoom = residents.slice().sort((a,b) => Number(a.room_number)-Number(b.room_number) || Number(a.bed_number)-Number(b.bed_number));
+    document.getElementById("roomCount").textContent = residents.length + " residents · " + new Set(residents.map(x=>x.room_number)).size + " rooms";
+    document.getElementById("residentCount").textContent = residents.length + " residents";
+    document.getElementById("outsideCount").textContent = outside.length + " employees";
+    document.getElementById("roomBody").innerHTML = byRoom.length ? byRoom.map(x=>'<tr><td>'+esc(x.room_number)+'</td><td>'+esc(x.bed_number)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.employee_id)+'</td><td>'+esc(x.location)+'</td><td>'+esc(x.contact_number)+'</td></tr>').join("") : '<tr><td colspan="6" class="empty">No resident room assignments returned.</td></tr>';
+    document.getElementById("residentBody").innerHTML = residents.length ? residents.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.employee_id)+'</td><td>'+esc(x.location)+'</td><td>'+esc(x.room_number)+'</td><td>'+esc(x.bed_number)+'</td><td>'+esc(x.contact_number)+'</td><td>'+esc(x.iqama_number)+'</td></tr>').join("") : '<tr><td colspan="7" class="empty">No residents returned.</td></tr>';
+    document.getElementById("outsideBody").innerHTML = outside.length ? outside.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.employee_id)+'</td><td>'+esc(x.location)+'</td><td>'+esc(x.department)+'</td><td>'+esc(x.contact_number)+'</td><td>'+esc(x.iqama_number)+'</td></tr>').join("") : '<tr><td colspan="6" class="empty">No outside staff returned.</td></tr>';
+  } catch(error) {
+    for (const id of ids) document.getElementById(id).innerHTML = '<tr><td colspan="7" class="empty">'+esc(error.message || "Accommodation data unavailable")+'</td></tr>';
+    document.getElementById("roomCount").textContent = "Unavailable";
+    document.getElementById("residentCount").textContent = "Unavailable";
+    document.getElementById("outsideCount").textContent = "Unavailable";
   }
 }
 
