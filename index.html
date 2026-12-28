@@ -427,6 +427,7 @@ document.getElementById("reset").addEventListener("click", () => {
 /* Supabase administrator authentication */
 const ADMIN_EMAIL = "spicypie07@gmail.com";
 let adminAccessToken = null;
+const ADMIN_SESSION_KEY = "munch_admin_refresh_token_v1";
 const adminLoginForm = document.getElementById("adminLoginForm");
 const adminLoginStatus = document.getElementById("adminLoginStatus");
 const adminSessionPanel = document.getElementById("adminSessionPanel");
@@ -436,6 +437,44 @@ const recoveryRedirectUrl = "https://spicypie07-code.github.io/munch-employee-ma
 function setAdminStatus(message, kind) {
   adminLoginStatus.textContent = message;
   adminLoginStatus.className = "admin-status" + (kind ? " " + kind : "");
+}
+
+function saveAdminSession(result) {
+  adminAccessToken = result.access_token || null;
+  if (result.refresh_token) localStorage.setItem(ADMIN_SESSION_KEY, result.refresh_token);
+}
+
+function clearAdminSession() {
+  adminAccessToken = null;
+  localStorage.removeItem(ADMIN_SESSION_KEY);
+}
+
+async function restoreAdminSession() {
+  const refreshToken = localStorage.getItem(ADMIN_SESSION_KEY);
+  if (!refreshToken) return false;
+  try {
+    const response = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.access_token || !result.user ||
+        String(result.user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+      clearAdminSession();
+      return false;
+    }
+    saveAdminSession(result);
+    document.getElementById("adminSignedInEmail").textContent = ADMIN_EMAIL;
+    adminLoginForm.hidden = true;
+    adminSessionPanel.hidden = false;
+    setAdminStatus("Session restored. You are still signed in.", "success");
+    await loadAdminEmployeeRecords();
+    return true;
+  } catch (error) {
+    setAdminStatus("Could not restore the saved session. Please check your connection.", "error");
+    return false;
+  }
 }
 
 document.getElementById("adminForgotPasswordButton").addEventListener("click", async () => {
@@ -513,7 +552,7 @@ adminRecoveryForm.addEventListener("submit", async event => {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.msg || result.message || "Password update failed.");
     const token = adminAccessToken;
-    adminAccessToken = null;
+    clearAdminSession();
     await fetch(SUPABASE_URL + "/auth/v1/logout", {
       method: "POST",
       headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + token }
@@ -620,7 +659,7 @@ adminLoginForm.addEventListener("submit", async event => {
       }).catch(() => {});
       throw new Error("This account is not authorised for administration.");
     }
-    adminAccessToken = result.access_token;
+    saveAdminSession(result);
     document.getElementById("adminSignedInEmail").textContent = ADMIN_EMAIL;
     document.getElementById("adminPassword").value = "";
     adminLoginForm.hidden = true;
@@ -639,7 +678,7 @@ document.getElementById("adminReloadButton").addEventListener("click", loadAdmin
 
 document.getElementById("adminSignOutButton").addEventListener("click", async () => {
   const token = adminAccessToken;
-  adminAccessToken = null;
+  clearAdminSession();
   document.getElementById("adminPassword").value = "";
   adminSessionPanel.hidden = true;
   document.getElementById("adminEmployeeHead").innerHTML = "";
@@ -663,6 +702,7 @@ document.getElementById("adminSignOutButton").addEventListener("click", async ()
 
 /* Start dashboard */
 loadEmployees();
+restoreAdminSession();
 </script>
 </body>
 </html>
