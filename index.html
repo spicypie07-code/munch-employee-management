@@ -190,7 +190,8 @@ tr:hover td{background:#fcfbf9}
 
 <section id="compliance" class="section">
 <div class="eyebrow">DOCUMENT CONTROL</div><div class="h1">Iqama & Baladiya</div>
-<div class="panel"><div class="placeholder"><h3>Document expiry and compliance tracking</h3>Private document information is not displayed in this public directory.</div></div>
+<p class="sub">Public view shows only the last four digits of Iqama / ID. Full document numbers are not displayed.</p>
+<div class="panel"><div class="panelhead"><h2>Employee document register</h2><span id="complianceCount" class="sub">Loading…</span></div><div class="tablewrap"><table><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>LOCATION</th><th>MOBILE</th><th>IQAMA / ID (LAST 4)</th><th>IQAMA EXPIRY</th><th>BALADIYA DETAILS</th></tr></thead><tbody id="complianceBody"><tr><td colspan="7" class="empty">Loading document records…</td></tr></tbody></table></div></div>
 </section>
 
 <section id="performance" class="section">
@@ -340,6 +341,22 @@ function showError(message) {
   document.getElementById("char").textContent = "—";
 }
 
+function renderCompliance() {
+  const body = document.getElementById("complianceBody");
+  const count = document.getElementById("complianceCount");
+  if (!body || !count) return;
+  const rows = employees.slice().sort((a,b) => String(a.name || "").localeCompare(String(b.name || "")));
+  count.textContent = rows.length + " employee records";
+  body.innerHTML = rows.length ? rows.map(e => {
+    const rawIqama = String(e.iqama_number || e.iqama_id || "").replace(/\s/g, "");
+    const lastFour = rawIqama.length >= 4 ? "••••" + rawIqama.slice(-4) : "—";
+    return '<tr><td>' + esc(e.name) + '</td><td>' + esc(e.employee_id) +
+      '</td><td>' + esc(e.location) + '</td><td>' + esc(e.contact_number) +
+      '</td><td>' + esc(lastFour) + '</td><td>' + esc(e.iqama_expiry) +
+      '</td><td>' + esc(e.baladiya_details) + '</td></tr>';
+  }).join("") : '<tr><td colspan="7" class="empty">No employee records returned.</td></tr>';
+}
+
 async function loadEmployees() {
   document.getElementById("sync").textContent = "Connecting to Supabase…";
 
@@ -400,6 +417,7 @@ async function loadEmployees() {
         : '<tr><td colspan="6" class="empty">No employee records found in Supabase.</td></tr>';
 
     render();
+    renderCompliance();
     await loadAccommodation();
 
     document.getElementById("sync").textContent =
