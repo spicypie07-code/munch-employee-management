@@ -235,6 +235,16 @@ tr:hover td{background:#fcfbf9}
       <div class="notice"><b>Authenticated:</b> <span id="adminSignedInEmail"></span><br>Supabase has accepted this authorised administrator session.</div>
       <h3>Private employee records</h3>
       <p class="sub">These records are requested only after the authorised administrator signs in. Public visitors continue to use the privacy-filtered viewer function.</p>
+      <div class="panel" style="padding:14px;margin:14px 0;background:#f8f7f3">
+        <h3 style="margin-top:0">Excel / CSV data management</h3>
+        <p class="sub">Download the latest database records, edit the CSV in Excel, then upload it to update existing employees by Employee ID. Empty cells are ignored; employees are not duplicated.</p>
+        <div class="filters" style="margin:10px 0 0">
+          <button class="btn" id="adminExportCsvButton" type="button">Download CSV</button>
+          <label class="btn btn-secondary" for="adminImportCsvInput" style="cursor:pointer">Upload CSV</label>
+          <input id="adminImportCsvInput" type="file" accept=".csv,text/csv" hidden>
+        </div>
+        <p id="adminImportStatus" class="admin-status" role="status" aria-live="polite">Only upload a CSV exported from this dashboard or using the same employee column headers.</p>
+      </div>
       <p id="adminDataStatus" class="admin-status" role="status" aria-live="polite">Loading private records…</p>
       <div class="tablewrap" style="margin-top:12px">
         <table id="adminEmployeeTable" style="min-width:1500px">
@@ -579,9 +589,87 @@ const ADMIN_COLUMNS = [
   ["location", "LOCATION"], ["joining_date", "JOINING DATE"],
   ["department", "DEPARTMENT"], ["position", "POSITION"],
   ["iqama_number", "IQAMA NUMBER"], ["iqama_expiry", "IQAMA EXPIRY"],
-  ["baladiya_number", "BALADIYA NUMBER"], ["baladiya_expiry", "BALADIYA EXPIRY"],
-  ["status", "STATUS"], ["notes", "NOTES"]
+  ["baladiya_details", "BALADIYA DETAILS"], ["appraisal", "APPRAISAL"],
+  ["status", "EMPLOYMENT STATUS"], ["notes", "NOTES"]
 ];
+let adminEmployeeRows = [];
+
+function csvEscape(value) {
+  const text = value === null || value === undefined ? "" : (typeof value === "object" ? JSON.stringify(value) : String(value));
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+function downloadAdminCsv() {
+  if (!adminAccessToken || !adminEmployeeRows.length) {
+    document.getElementById("adminImportStatus").textContent = "No private records are loaded to export.";
+    return;
+  }
+  const columns = ADMIN_COLUMNS.filter(([key]) => adminEmployeeRows.some(row => Object.prototype.hasOwnProperty.call(row, key)));
+  const lines = [columns.map(([, label]) => csvEscape(label)).join(",")];
+  adminEmployeeRows.forEach(row => lines.push(columns.map(([key]) => csvEscape(row[key])).join(",")));
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = "munch_employee_records.csv"; a.click();
+  URL.revokeObjectURL(url);
+  document.getElementById("adminImportStatus").textContent = "CSV downloaded from the latest Supabase records.";
+}
+function parseCsv(text) {
+  const rows=[]; let row=[], cell="", quoted=false;
+  for(let i=0;i<text.length;i++) { const c=text[i], n=text[i+1];
+    if(quoted) { if(c==='"' && n==='"'){cell+='"';i++;} else if(c==='"'){quoted=false;} else cell+=c; }
+    else if(c==='"') quoted=true;
+    else if(c===','){row.push(cell);cell="";}
+    else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell="";}
+    else if(c!=='\r') cell+=c;
+  }
+  if(cell.length || row.length){row.push(cell);rows.push(row);}
+  if(!rows.length) return [];
+  const headers=rows.shift().map(h=>h.replace(/^\uFEFF/,"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"_"));
+  return rows.filter(r=>r.some(v=>v.trim()!=="")).map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]??"").trim()])));
+}
+function normalizeCsvDate(value) {
+  if(!value) return "";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const m=value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}` : value;
+}
+async function importAdminCsv(file) {
+  const status=document.getElementById("adminImportStatus");
+  if(!adminAccessToken){status.textContent="Sign in first.";return;}
+  if(!file) return;
+  status.textContent="Reading CSV…";
+  try {
+    const rows=parseCsv(await file.text());
+    if(!rows.length) throw new Error("The CSV is empty or could not be read.");
+    const alias={employee_id:["employee_id","emp_id","id"],name:["name","employee_name"],contact_number:["contact_number","contact","mobile","phone"],nationality:["nationality"],location:["location"],joining_date:["joining_date","joining"],department:["department"],position:["position","job_title"],iqama_number:["iqama_number","iqama","iqama_id"],iqama_expiry:["iqama_expiry","iqama_expiry_date"],baladiya_details:["baladiya_details","baladiya_number","baladiya_card","baladiya"],appraisal:["appraisal"],status:["employment_status","status"],notes:["notes"]};
+    const fields=Object.keys(alias);
+    let updated=0, missing=0, failed=[];
+    for(const row of rows){
+      const id=(row.employee_id||row.emp_id||row.id||"").trim();
+      if(!id){missing++;continue;}
+      const patch={};
+      for(const field of fields){
+        const source=alias[field].find(k=>Object.prototype.hasOwnProperty.call(row,k));
+        if(!source || row[source]==="") continue;
+        let value=row[source];
+        if(field==="joining_date"||field==="iqama_expiry") value=normalizeCsvDate(value);
+        if(field==="appraisal"){try{value=JSON.parse(value);}catch(_){}}
+        patch[field]=value;
+      }
+      if(!Object.keys(patch).length) continue;
+      try {
+        const response=await fetch(SUPABASE_URL+"/rest/v1/employees?employee_id=eq."+encodeURIComponent(id),{
+          method:"PATCH",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+adminAccessToken,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(patch)
+        });
+        if(!response.ok){const err=await response.json().catch(()=>({}));throw new Error(err.message||err.details||("HTTP "+response.status));}
+        updated++;
+      } catch(err){failed.push(id+": "+err.message);}
+    }
+    await loadAdminEmployeeRecords();
+    status.textContent=`Import finished: ${updated} employee rows updated; ${missing} rows skipped (no Employee ID); ${failed.length} failed.`+(failed.length?" First errors: "+failed.slice(0,3).join(" | "):"");
+    if(failed.length) status.className="admin-status error"; else status.className="admin-status success";
+  } catch(error){status.textContent=error.message||"CSV import failed.";status.className="admin-status error";}
+  finally {document.getElementById("adminImportCsvInput").value="";}
+}
 
 async function loadAdminEmployeeRecords() {
   const status = document.getElementById("adminDataStatus");
@@ -617,6 +705,7 @@ async function loadAdminEmployeeRecords() {
       status.textContent = "0 private records returned.";
       return;
     }
+    adminEmployeeRows = result;
     const available = ADMIN_COLUMNS.filter(([key]) => Object.prototype.hasOwnProperty.call(result[0], key));
     if (!available.length) throw new Error("The employees table columns do not match the expected employee fields. No data was displayed.");
     head.innerHTML = "<tr>" + available.map(([, label]) => "<th>" + esc(label) + "</th>").join("") + "</tr>";
@@ -675,12 +764,15 @@ adminLoginForm.addEventListener("submit", async event => {
 });
 
 document.getElementById("adminReloadButton").addEventListener("click", loadAdminEmployeeRecords);
+document.getElementById("adminExportCsvButton").addEventListener("click", downloadAdminCsv);
+document.getElementById("adminImportCsvInput").addEventListener("change", event => importAdminCsv(event.target.files && event.target.files[0]));
 
 document.getElementById("adminSignOutButton").addEventListener("click", async () => {
   const token = adminAccessToken;
   clearAdminSession();
   document.getElementById("adminPassword").value = "";
   adminSessionPanel.hidden = true;
+  adminEmployeeRows = [];
   document.getElementById("adminEmployeeHead").innerHTML = "";
   document.getElementById("adminEmployeeBody").innerHTML = '<tr><td class="empty">Private records are locked.</td></tr>';
   document.getElementById("adminDataStatus").textContent = "Signed out. Private records cleared from the page.";
