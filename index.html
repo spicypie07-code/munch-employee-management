@@ -89,6 +89,24 @@ tr:hover td{background:#fcfbf9}
 .filters input{grid-column:1/-1}
 .top{align-items:center;flex-wrap:wrap}
 }
+
+.appraisal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.appraisal-grid label{display:grid;gap:6px;font-size:11px;font-weight:bold;color:var(--navy)}
+.appraisal-grid input,.appraisal-grid select,.appraisal-grid textarea{width:100%;font:12px Arial}
+.appraisal-grid textarea{border:1px solid #dcdde4;border-radius:8px;padding:10px;resize:vertical}
+.appraisal-criteria{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.criterion{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fcfbf9}
+.criterion strong{display:block;color:var(--navy);font:14px Georgia;margin-bottom:8px}
+.criterion label{display:grid;gap:5px;font-size:10px;color:var(--muted)}
+.criterion select,.criterion textarea{width:100%;padding:9px;border:1px solid #dcdde4;border-radius:7px}
+.appraisal-recommendations{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.appraisal-recommendations label{font-size:11px;display:flex;align-items:center;gap:6px}
+.appraisal-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.btn-secondary{background:#e9eaf0;color:var(--navy)}
+[hidden]{display:none!important}
+@media(max-width:700px){.appraisal-grid,.appraisal-criteria{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden!important}#appraisalForm,#appraisalForm *{visibility:visible!important}#appraisalForm{position:absolute;left:0;top:0;width:100%;padding:20px}.appraisal-actions{display:none!important}.appraisal-grid{grid-template-columns:repeat(2,1fr)}}
+
 </style>
 </head>
 
@@ -196,7 +214,86 @@ tr:hover td{background:#fcfbf9}
 
 <section id="performance" class="section">
 <div class="eyebrow">PEOPLE DEVELOPMENT</div><div class="h1">Performance Appraisal</div>
-<div class="panel"><div class="placeholder"><h3>Employee performance records</h3>Appraisal records require a separate protected admin workflow.</div></div>
+<p class="sub">Confidential employee reviews · Admin access only</p>
+<div id="appraisalLocked" class="panel"><div class="placeholder"><h3>Administrator access required</h3>Sign in under Admin Settings to create, view or manage confidential appraisals.</div></div>
+<div id="appraisalWorkspace" hidden>
+  <div class="panel">
+    <div class="panelhead"><h2>Appraisal workspace</h2><span id="appraisalStatus" class="sub">Loading records…</span></div>
+    <div class="admin-content">
+      <div class="filters" style="grid-template-columns:2fr 1fr 1fr">
+        <select id="appraisalHistorySelect"><option value="">Create a new appraisal</option></select>
+        <button class="btn" id="appraisalNewBtn" type="button">New appraisal</button>
+        <button class="btn btn-secondary" id="appraisalRefreshBtn" type="button">Refresh history</button>
+      </div>
+      <div class="notice">Appraisals and signed documents are private. Save Draft keeps the review editable. Submit moves it to Pending Signature. Final approval is available only after a signed copy is uploaded and checked.</div>
+      <form id="appraisalForm" class="admin-form" style="max-width:none">
+        <input id="appraisalRecordId" type="hidden">
+        <h3>Employee and review details</h3>
+        <div class="appraisal-grid">
+          <label>Employee<select id="appraisalEmployee" required><option value="">Select employee</option></select></label>
+          <label>Employee ID<input id="appraisalEmployeeId" readonly></label>
+          <label>Job title<input id="appraisalJobTitle" readonly></label>
+          <label>Department<input id="appraisalDepartment" readonly></label>
+          <label>Branch / location<input id="appraisalLocation" readonly></label>
+          <label>Date of joining<input id="appraisalJoiningDate" readonly></label>
+          <label>Manager<input id="appraisalManager" placeholder="Manager name"></label>
+          <label>Review period start<input id="appraisalStart" type="date" required></label>
+          <label>Review period end<input id="appraisalEnd" type="date" required></label>
+        </div>
+        <h3>Performance criteria</h3>
+        <p class="sub">Rate each criterion from 1 (Poor) to 5 (Excellent). All eight ratings are required before submission.</p>
+        <div id="appraisalCriteria" class="appraisal-criteria"></div>
+        <div class="appraisal-grid">
+          <label>Key achievements<textarea id="appraisalAchievements" rows="3"></textarea></label>
+          <label>Areas to improve and training needed<textarea id="appraisalTraining" rows="3"></textarea></label>
+          <label>Goals for next period<textarea id="appraisalGoals" rows="3"></textarea></label>
+          <label>Employee comments<textarea id="appraisalEmployeeComments" rows="3"></textarea></label>
+        </div>
+        <h3>Recommendation</h3>
+        <div class="appraisal-recommendations">
+          <label><input type="checkbox" name="appraisalRecommendation" value="Promotion"> Promotion</label>
+          <label><input type="checkbox" name="appraisalRecommendation" value="Salary increment"> Salary increment</label>
+          <label><input type="checkbox" name="appraisalRecommendation" value="Training"> Training</label>
+          <label><input type="checkbox" name="appraisalRecommendation" value="Improvement plan"> Improvement plan</label>
+          <label><input type="checkbox" name="appraisalRecommendation" value="No change"> No change</label>
+        </div>
+        <h3>Signatures (physical signatures on printed copy)</h3>
+        <div class="appraisal-grid">
+          <label>Employee name<input id="appraisalEmployeeSign" placeholder="Employee signature name"></label>
+          <label>Manager name<input id="appraisalManagerSign" placeholder="Manager signature name"></label>
+          <label>HR name<input id="appraisalHrSign" placeholder="HR signature name"></label>
+          <label>Signature date<input id="appraisalSignatureDate" type="date"></label>
+        </div>
+        <div class="notice"><b>Overall score:</b> <span id="appraisalAverage">Not rated</span> / 5. Average is calculated from all eight ratings.</div>
+        <div class="appraisal-actions">
+          <button class="btn" type="button" id="appraisalSaveDraft">Save Draft</button>
+          <button class="btn" type="button" id="appraisalSubmit">Submit for Signature</button>
+          <button class="btn btn-secondary" type="button" id="appraisalPrint">Print Appraisal</button>
+        </div>
+        <p id="appraisalFormStatus" class="admin-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panelhead"><h2>Signed document and approval</h2><span id="appraisalCurrentStatus" class="sub">No appraisal selected</span></div>
+    <div class="admin-content">
+      <p class="sub">Upload the physically signed PDF or scan. Upload does not approve the appraisal automatically.</p>
+      <div class="appraisal-grid">
+        <label>Signed appraisal PDF<input id="appraisalSignedFile" type="file" accept="application/pdf,.pdf"></label>
+        <div class="appraisal-actions" style="align-items:end">
+          <button class="btn" id="appraisalUploadSigned" type="button">Upload signed copy</button>
+          <button class="btn" id="appraisalApprove" type="button">Final approve</button>
+          <button class="btn btn-secondary" id="appraisalDownloadSigned" type="button" disabled>Open signed copy</button>
+        </div>
+      </div>
+      <p id="appraisalDocumentStatus" class="admin-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panelhead"><h2>Appraisal history</h2><span id="appraisalHistoryCount" class="sub">0 records</span></div>
+    <div class="tablewrap"><table style="min-width:850px"><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>REVIEW PERIOD</th><th>SCORE</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody id="appraisalHistoryBody"><tr><td colspan="6" class="empty">No appraisal records loaded.</td></tr></tbody></table></div>
+  </div>
+</div>
 </section>
 
 <section id="departments" class="section">
@@ -418,6 +515,7 @@ async function loadEmployees() {
 
     render();
     renderCompliance();
+    if (adminAccessToken && typeof populateAppraisalEmployees === "function") populateAppraisalEmployees();
     await loadAccommodation();
 
     document.getElementById("sync").textContent =
@@ -848,6 +946,186 @@ document.getElementById("adminSignOutButton").addEventListener("click", async ()
     setAdminStatus(error.message, "error");
   }
 });
+
+/* Admin-only Performance Appraisal module; column names match the verified 45-column table. */
+const APPRAISAL_CRITERIA = [
+  ["quality_rating","Quality of work"],
+  ["productivity_rating","Productivity and deadlines"],
+  ["job_knowledge_rating","Job knowledge and skills"],
+  ["teamwork_rating","Teamwork and communication"],
+  ["initiative_rating","Initiative and problem solving"],
+  ["attendance_rating","Attendance and punctuality"],
+  ["customer_service_rating","Customer service"],
+  ["policies_safety_rating","Company policies and safety"]
+];
+let appraisalRows = [];
+let currentAppraisal = null;
+const appraisalEl = id => document.getElementById(id);
+function appraisalMessage(id,message,kind="") { const el=appraisalEl(id); el.textContent=message; el.className="admin-status"+(kind?" "+kind:""); }
+function appraisalHeaders(extra={}) { return {"apikey":SUPABASE_KEY,"Authorization":"Bearer "+adminAccessToken,"Content-Type":"application/json",...extra}; }
+function appraisalAverage() {
+  const vals=APPRAISAL_CRITERIA.map(([key])=>Number(appraisalEl("rating_"+key).value||0));
+  const avg=vals.every(v=>v>=1&&v<=5)?vals.reduce((a,b)=>a+b,0)/8:null;
+  appraisalEl("appraisalAverage").textContent=avg===null?"Not rated":avg.toFixed(2);
+  return avg;
+}
+function buildAppraisalCriteria() {
+  appraisalEl("appraisalCriteria").innerHTML=APPRAISAL_CRITERIA.map(([key,label])=>
+    '<div class="criterion"><strong>'+esc(label)+'</strong><label>Rating<select id="rating_'+key+'"><option value="">Select rating</option><option value="5">5 · Excellent</option><option value="4">4 · Very good</option><option value="3">3 · Good</option><option value="2">2 · Needs improvement</option><option value="1">1 · Poor</option></select></label><label style="margin-top:8px">Comments<textarea rows="2" id="comment_'+key+'" placeholder="Optional comments"></textarea></label></div>'
+  ).join("");
+  APPRAISAL_CRITERIA.forEach(([key])=>appraisalEl("rating_"+key).addEventListener("change",appraisalAverage));
+}
+function fillAppraisalEmployee() {
+  const e=employees.find(x=>String(x.employee_id)===appraisalEl("appraisalEmployee").value);
+  appraisalEl("appraisalEmployeeId").value=e?.employee_id||"";
+  appraisalEl("appraisalJobTitle").value=e?.position||"";
+  appraisalEl("appraisalDepartment").value=e?.department||"";
+  appraisalEl("appraisalLocation").value=e?.location||"";
+  appraisalEl("appraisalJoiningDate").value=e?.joining_date||"";
+}
+function populateAppraisalEmployees() {
+  const select=appraisalEl("appraisalEmployee"), previous=select.value;
+  select.innerHTML='<option value="">Select employee</option>'+employees.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(e=>'<option value="'+esc(e.employee_id)+'">'+esc(e.name)+' · '+esc(e.employee_id)+'</option>').join("");
+  if(previous)select.value=previous;
+  fillAppraisalEmployee();
+}
+function clearAppraisalForm() {
+  appraisalEl("appraisalForm").reset(); appraisalEl("appraisalRecordId").value="";
+  currentAppraisal=null; appraisalEl("appraisalCurrentStatus").textContent="New draft";
+  appraisalEl("appraisalHistorySelect").value=""; appraisalEl("appraisalDownloadSigned").disabled=true;
+  appraisalEl("appraisalApprove").disabled=true; appraisalMessage("appraisalDocumentStatus","");
+  appraisalMessage("appraisalFormStatus",""); appraisalAverage(); fillAppraisalEmployee();
+}
+function collectAppraisalPayload(status) {
+  const e=employees.find(x=>String(x.employee_id)===appraisalEl("appraisalEmployee").value);
+  if(!e)throw new Error("Select an employee.");
+  const start=appraisalEl("appraisalStart").value,end=appraisalEl("appraisalEnd").value;
+  if(!start||!end||end<start)throw new Error("Enter a valid review period. End date must not be before start date.");
+  const ratings={},comments={};
+  for(const [key] of APPRAISAL_CRITERIA){const v=appraisalEl("rating_"+key).value;if(status!=="Draft"&&!v)throw new Error("Complete all eight ratings before submitting.");ratings[key]=v?Number(v):null;comments[key]=appraisalEl("comment_"+key).value.trim();}
+  const avg=appraisalAverage(), manager=appraisalEl("appraisalManager").value.trim();
+  const payload={
+    employee_id:String(e.employee_id),review_date:end,reviewer:manager||null,
+    performance_score:avg,appraisal_average:avg,
+    strengths:appraisalEl("appraisalAchievements").value.trim()||null,
+    improvement_areas:appraisalEl("appraisalTraining").value.trim()||null,
+    comments:appraisalEl("appraisalEmployeeComments").value.trim()||null,
+    review_period_start:start,review_period_end:end,
+    job_title:e.position||null,department:e.department||null,location:e.location||null,
+    joining_date_snapshot:e.joining_date||null,manager:manager||null,
+    ...ratings,criteria_comments:comments,
+    key_achievements:appraisalEl("appraisalAchievements").value.trim()||null,
+    training_needed:appraisalEl("appraisalTraining").value.trim()||null,
+    goals_next_period:appraisalEl("appraisalGoals").value.trim()||null,
+    employee_comments:appraisalEl("appraisalEmployeeComments").value.trim()||null,
+    recommendations:[...document.querySelectorAll('input[name="appraisalRecommendation"]:checked')].map(x=>x.value),
+    status,submitted_at:status==="Pending Signature"?(currentAppraisal?.submitted_at||new Date().toISOString()):null,
+    employee_signature_name:appraisalEl("appraisalEmployeeSign").value.trim()||null,
+    manager_signature_name:appraisalEl("appraisalManagerSign").value.trim()||null,
+    hr_signature_name:appraisalEl("appraisalHrSign").value.trim()||null,
+    signature_date:appraisalEl("appraisalSignatureDate").value||null,
+    updated_at:new Date().toISOString()
+  };
+  return payload;
+}
+async function saveAppraisal(status) {
+  if(!adminAccessToken)throw new Error("Admin session expired. Sign in again.");
+  if(currentAppraisal?.status==="Approved")throw new Error("Approved appraisals are locked. Create a new appraisal for a later review period.");
+  const payload=collectAppraisalPayload(status),id=appraisalEl("appraisalRecordId").value;
+  const url=SUPABASE_URL+"/rest/v1/performance_appraisals"+(id?"?id=eq."+encodeURIComponent(id):"");
+  const response=await fetch(url,{method:id?"PATCH":"POST",headers:appraisalHeaders({"Prefer":"return=representation"}),body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>[]);
+  if(!response.ok)throw new Error(data.message||data.details||data.hint||"Could not save appraisal.");
+  currentAppraisal=Array.isArray(data)?data[0]:null;
+  if(!currentAppraisal)throw new Error("Supabase saved no appraisal record to return. Check table permissions.");
+  appraisalEl("appraisalRecordId").value=currentAppraisal.id;
+  appraisalEl("appraisalCurrentStatus").textContent=currentAppraisal.status;
+  appraisalMessage("appraisalFormStatus",status==="Draft"?"Draft saved.":"Submitted and moved to Pending Signature.","success");
+  await loadAppraisalHistory();
+}
+function loadAppraisalIntoForm(r) {
+  currentAppraisal=r; appraisalEl("appraisalRecordId").value=r.id;
+  appraisalEl("appraisalEmployee").value=String(r.employee_id);fillAppraisalEmployee();
+  appraisalEl("appraisalManager").value=r.manager||r.reviewer||"";
+  appraisalEl("appraisalStart").value=r.review_period_start||"";appraisalEl("appraisalEnd").value=r.review_period_end||r.review_date||"";
+  appraisalEl("appraisalAchievements").value=r.key_achievements||r.strengths||"";
+  appraisalEl("appraisalTraining").value=r.training_needed||r.improvement_areas||"";
+  appraisalEl("appraisalGoals").value=r.goals_next_period||"";appraisalEl("appraisalEmployeeComments").value=r.employee_comments||r.comments||"";
+  appraisalEl("appraisalEmployeeSign").value=r.employee_signature_name||"";appraisalEl("appraisalManagerSign").value=r.manager_signature_name||"";
+  appraisalEl("appraisalHrSign").value=r.hr_signature_name||"";appraisalEl("appraisalSignatureDate").value=r.signature_date||"";
+  const cc=r.criteria_comments||{};APPRAISAL_CRITERIA.forEach(([k])=>{appraisalEl("rating_"+k).value=r[k]??"";appraisalEl("comment_"+k).value=cc[k]||"";});
+  document.querySelectorAll('input[name="appraisalRecommendation"]').forEach(x=>x.checked=(r.recommendations||[]).includes(x.value));
+  appraisalEl("appraisalCurrentStatus").textContent=r.status||"Draft";
+  appraisalEl("appraisalDownloadSigned").disabled=!r.signed_document_path;
+  appraisalEl("appraisalApprove").disabled=!(r.status==="Signed Copy Uploaded"&&r.signed_document_path);
+  const locked=r.status==="Approved";document.querySelectorAll("#appraisalForm input,#appraisalForm select,#appraisalForm textarea,#appraisalForm button").forEach(x=>{if(!["appraisalPrint"].includes(x.id))x.disabled=locked;});
+  appraisalAverage();
+}
+async function loadAppraisalHistory() {
+  if(!adminAccessToken)return;
+  appraisalMessage("appraisalStatus","Loading appraisal history…");
+  const response=await fetch(SUPABASE_URL+"/rest/v1/performance_appraisals?select=*&order=created_at.desc",{headers:appraisalHeaders({"Accept":"application/json"}),cache:"no-store"});
+  const data=await response.json().catch(()=>[]);if(!response.ok)throw new Error(data.message||"Unable to load appraisal history.");
+  appraisalRows=Array.isArray(data)?data:[];const names=new Map(employees.map(e=>[String(e.employee_id),e.name]));
+  appraisalEl("appraisalHistoryCount").textContent=appraisalRows.length+" records";
+  appraisalEl("appraisalHistorySelect").innerHTML='<option value="">Create a new appraisal</option>'+appraisalRows.map(r=>'<option value="'+esc(r.id)+'">'+esc(names.get(String(r.employee_id))||("Employee "+r.employee_id))+" · "+esc(r.review_period_start||"")+" – "+esc(r.review_period_end||"")+" · "+esc(r.status)+"</option>").join("");
+  appraisalEl("appraisalHistoryBody").innerHTML=appraisalRows.length?appraisalRows.map(r=>'<tr data-appraisal-id="'+esc(r.id)+'"><td>'+esc(names.get(String(r.employee_id))||"—")+'</td><td>'+esc(r.employee_id)+'</td><td>'+esc(r.review_period_start||"—")+' – '+esc(r.review_period_end||"—")+'</td><td>'+esc(r.appraisal_average??r.performance_score??"—")+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.created_at?new Date(r.created_at).toLocaleDateString("en-GB"):"—")+'</td></tr>').join(""):'<tr><td colspan="6" class="empty">No appraisal records yet.</td></tr>';
+  appraisalEl("appraisalHistoryBody").querySelectorAll("tr[data-appraisal-id]").forEach(tr=>tr.addEventListener("click",()=>{const row=appraisalRows.find(x=>x.id===tr.dataset.appraisalId);if(row){appraisalEl("appraisalHistorySelect").value=row.id;loadAppraisalIntoForm(row);}}));
+  appraisalMessage("appraisalStatus","Confidential · "+appraisalRows.length+" records loaded","success");
+}
+async function uploadSignedAppraisal() {
+  if(!adminAccessToken||!currentAppraisal?.id)throw new Error("Save or select an appraisal first.");
+  if(currentAppraisal.status!=="Pending Signature"&&currentAppraisal.status!=="Signed Copy Uploaded")throw new Error("Submit the appraisal before uploading its signed copy.");
+  const file=appraisalEl("appraisalSignedFile").files[0];if(!file||file.type!=="application/pdf")throw new Error("Choose a PDF file.");if(file.size>15*1024*1024)throw new Error("PDF must be 15 MB or smaller.");
+  const path=currentAppraisal.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const up=await fetch(SUPABASE_URL+"/storage/v1/object/munch-appraisals/"+path,{method:"POST",headers:appraisalHeaders({"Content-Type":"application/pdf","x-upsert":"false"}),body:file});
+  const ud=await up.json().catch(()=>({}));if(!up.ok)throw new Error(ud.message||ud.error||"Signed PDF upload failed.");
+  const patch=await fetch(SUPABASE_URL+"/rest/v1/performance_appraisals?id=eq."+encodeURIComponent(currentAppraisal.id),{method:"PATCH",headers:appraisalHeaders({"Prefer":"return=representation"}),body:JSON.stringify({signed_document_path:path,signed_uploaded_at:new Date().toISOString(),status:"Signed Copy Uploaded",updated_at:new Date().toISOString()})});
+  const result=await patch.json().catch(()=>[]);if(!patch.ok)throw new Error(result.message||"File uploaded, but appraisal status update failed. Keep the uploaded file and contact admin.");
+  currentAppraisal=result[0]||{...currentAppraisal,signed_document_path:path,status:"Signed Copy Uploaded"};appraisalEl("appraisalCurrentStatus").textContent=currentAppraisal.status;
+  appraisalEl("appraisalApprove").disabled=false;appraisalEl("appraisalDownloadSigned").disabled=false;
+  appraisalMessage("appraisalDocumentStatus","Signed copy uploaded privately. Admin must verify it before final approval.","success");await loadAppraisalHistory();
+}
+async function openSignedAppraisal() {
+  if(!currentAppraisal?.signed_document_path)throw new Error("No signed document is attached.");
+  const response=await fetch(SUPABASE_URL+"/storage/v1/object/sign/munch-appraisals/"+currentAppraisal.signed_document_path,{method:"POST",headers:appraisalHeaders(),body:JSON.stringify({expiresIn:60})});
+  const data=await response.json().catch(()=>({}));if(!response.ok||!data.signedURL)throw new Error(data.message||"Could not create private document link.");
+  window.open(data.signedURL.startsWith("http")?data.signedURL:SUPABASE_URL+"/storage/v1"+data.signedURL,"_blank","noopener");
+}
+async function returnAppraisal() {
+  if(!currentAppraisal?.id)throw new Error("Select an appraisal first.");
+  if(currentAppraisal.status==="Approved")throw new Error("Approved appraisals cannot be returned.");
+  const reason=prompt("Explain what needs to be corrected before resubmission:");
+  if(!reason||!reason.trim())throw new Error("A return reason is required.");
+  const response=await fetch(SUPABASE_URL+"/rest/v1/performance_appraisals?id=eq."+encodeURIComponent(currentAppraisal.id),{method:"PATCH",headers:appraisalHeaders({"Prefer":"return=representation"}),body:JSON.stringify({status:"Returned",return_reason:reason.trim(),returned_at:new Date().toISOString(),updated_at:new Date().toISOString()})});
+  const data=await response.json().catch(()=>[]);if(!response.ok)throw new Error(data.message||"Could not return appraisal.");
+  currentAppraisal=data[0]||{...currentAppraisal,status:"Returned",return_reason:reason.trim()};
+  appraisalEl("appraisalCurrentStatus").textContent="Returned";appraisalMessage("appraisalDocumentStatus","Returned for changes: "+reason.trim(),"success");await loadAppraisalHistory();loadAppraisalIntoForm(currentAppraisal);
+}
+async function approveAppraisal() {
+  if(!currentAppraisal?.id||currentAppraisal.status!=="Signed Copy Uploaded"||!currentAppraisal.signed_document_path)throw new Error("A signed copy must be uploaded before approval.");
+  if(!confirm("Confirm that you have opened and checked the signed appraisal PDF. Approve this record?"))return;
+  const response=await fetch(SUPABASE_URL+"/rest/v1/performance_appraisals?id=eq."+encodeURIComponent(currentAppraisal.id),{method:"PATCH",headers:appraisalHeaders({"Prefer":"return=representation"}),body:JSON.stringify({status:"Approved",approved_at:new Date().toISOString(),updated_at:new Date().toISOString()})});
+  const data=await response.json().catch(()=>[]);if(!response.ok)throw new Error(data.message||"Final approval failed.");
+  currentAppraisal=data[0]||{...currentAppraisal,status:"Approved"};appraisalEl("appraisalCurrentStatus").textContent="Approved";appraisalEl("appraisalApprove").disabled=true;
+  appraisalMessage("appraisalDocumentStatus","Appraisal approved after signed-copy verification.","success");await loadAppraisalHistory();loadAppraisalIntoForm(currentAppraisal);
+}
+function appraisalAction(id,fn,statusId){appraisalEl(id).addEventListener("click",async()=>{const b=appraisalEl(id);b.disabled=true;try{await fn();}catch(e){appraisalMessage(statusId,e.message||"Action failed.","error");}finally{b.disabled=false;}});}
+buildAppraisalCriteria();
+appraisalEl("appraisalEmployee").addEventListener("change",fillAppraisalEmployee);
+appraisalEl("appraisalNewBtn").addEventListener("click",clearAppraisalForm);
+appraisalEl("appraisalHistorySelect").addEventListener("change",e=>{const r=appraisalRows.find(x=>x.id===e.target.value);if(r)loadAppraisalIntoForm(r);else clearAppraisalForm();});
+appraisalEl("appraisalRefreshBtn").addEventListener("click",()=>loadAppraisalHistory().catch(e=>appraisalMessage("appraisalStatus",e.message,"error")));
+appraisalEl("appraisalSaveDraft").addEventListener("click",()=>saveAppraisal("Draft").catch(e=>appraisalMessage("appraisalFormStatus",e.message,"error")));
+appraisalEl("appraisalSubmit").addEventListener("click",()=>saveAppraisal("Pending Signature").catch(e=>appraisalMessage("appraisalFormStatus",e.message,"error")));
+appraisalEl("appraisalPrint").addEventListener("click",()=>window.print());
+appraisalAction("appraisalUploadSigned",uploadSignedAppraisal,"appraisalDocumentStatus");appraisalAction("appraisalApprove",approveAppraisal,"appraisalDocumentStatus");appraisalAction("appraisalReturn",returnAppraisal,"appraisalDocumentStatus");appraisalAction("appraisalDownloadSigned",openSignedAppraisal,"appraisalDocumentStatus");
+const originalLoadAdminEmployeeRecords=loadAdminEmployeeRecords;
+loadAdminEmployeeRecords=async function(){
+  await originalLoadAdminEmployeeRecords();
+  if(adminAccessToken){appraisalEl("appraisalLocked").hidden=true;appraisalEl("appraisalWorkspace").hidden=false;populateAppraisalEmployees();try{await loadAppraisalHistory();}catch(e){appraisalMessage("appraisalStatus",e.message,"error");}}
+  else{appraisalEl("appraisalLocked").hidden=false;appraisalEl("appraisalWorkspace").hidden=true;appraisalRows=[];currentAppraisal=null;}
+};
 
 /* Start dashboard */
 loadEmployees();
