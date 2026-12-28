@@ -346,9 +346,39 @@ tr:hover td{background:#fcfbf9}
         </div>
         <p id="adminImportStatus" class="admin-status" role="status" aria-live="polite">Only upload a CSV exported from this dashboard or using the same employee column headers.</p>
       </div>
+
+      <div class="panel" style="padding:14px;margin:14px 0;background:#f8f7f3">
+        <h3 style="margin-top:0">Employee Management</h3>
+        <p class="sub">Add a new employee, edit existing details, or deactivate/reactivate an employee. Deactivation keeps the employee record and appraisal history.</p>
+        <div class="filters" style="margin:10px 0">
+          <button class="btn" id="employeeAddButton" type="button">+ Add Employee</button>
+          <button class="btn btn-secondary" id="employeeShowArchivedButton" type="button">Show Archived</button>
+        </div>
+        <form id="employeeEditorForm" class="admin-form" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:14px;border:1px solid #d8d5cc;border-radius:10px;background:#fff">
+          <h3 id="employeeEditorTitle" style="grid-column:1/-1;margin:0">Add Employee</h3>
+          <label>Employee ID<input id="emEmployeeId" required maxlength="40" autocomplete="off"></label>
+          <label>Employee Name<input id="emName" required maxlength="150"></label>
+          <label>Contact Number<input id="emContact" maxlength="40"></label>
+          <label>Nationality<input id="emNationality" maxlength="80"></label>
+          <label>Location<select id="emLocation" required><option value="">Select location</option><option>Jeddah Factory</option><option>Riyadh Factory</option><option>Madina</option></select></label>
+          <label>Joining Date<input id="emJoiningDate" type="date"></label>
+          <label>Department<select id="emDepartment" required><option value="">Select department</option><option>Occasion Cake</option><option>Character Cake</option><option>Other Orders</option><option>Styro</option><option>Baker</option><option>Trainer</option><option>Deco</option></select></label>
+          <label>Position / Job Description<input id="emPosition" maxlength="120"></label>
+          <label>Iqama Number<input id="emIqama" maxlength="40"></label>
+          <label>Iqama Expiry<input id="emIqamaExpiry" type="date"></label>
+          <label>Baladiya Details<input id="emBaladiya" maxlength="200"></label>
+          <label>Employment Status<select id="emStatus"><option value="Active">Active</option><option value="Inactive">Inactive / Archived</option></select></label>
+          <label style="grid-column:1/-1">Notes<textarea id="emNotes" rows="2"></textarea></label>
+          <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="employeeSaveButton" type="submit">Save Employee</button>
+            <button class="btn btn-secondary" id="employeeCancelButton" type="button">Cancel</button>
+          </div>
+          <p id="employeeEditorStatus" class="admin-status" role="status" style="grid-column:1/-1"></p>
+        </form>
+      </div>
       <p id="adminDataStatus" class="admin-status" role="status" aria-live="polite">Loading private records…</p>
       <div class="tablewrap" style="margin-top:12px">
-        <table id="adminEmployeeTable" style="min-width:1500px">
+        <table id="adminEmployeeTable" style="min-width:1650px">
           <thead id="adminEmployeeHead"></thead>
           <tbody id="adminEmployeeBody"><tr><td class="empty">Loading private employee records…</td></tr></tbody>
         </table>
@@ -491,7 +521,7 @@ async function loadEmployees() {
       throw new Error("The viewer_employees function did not return an array.");
     }
 
-    employees = data;
+    employees = data.filter(employee => !["inactive","archived","former","terminated","left"].includes(String(employee.status || "Active").trim().toLowerCase()));
 
     document.getElementById("total").textContent = employees.length;
     document.getElementById("jed").textContent =
@@ -553,7 +583,8 @@ async function loadAccommodation() {
         employee
       ]).filter(([id]) => id)
     );
-    accommodationRows = data.map(row => {
+    const activeEmployeeIds = new Set(employees.map(employee => String(employee.employee_id || "").trim()).filter(Boolean));
+    accommodationRows = data.filter(row => activeEmployeeIds.has(String(row.employee_id || "").trim())).map(row => {
       const employee = employeeById.get(String(row.employee_id || "").trim());
       const accommodationContact = String(row.contact_number || "").trim();
       const employeeContact = String(employee?.contact_number || "").trim();
@@ -912,17 +943,12 @@ async function loadAdminEmployeeRecords() {
       throw new Error("HTTP " + response.status + ": " + detail);
     }
     if (!Array.isArray(result)) throw new Error("The employees table did not return a record list.");
-    if (!result.length) {
-      head.innerHTML = "";
-      body.innerHTML = '<tr><td class="empty">No employee records were returned for this admin account.</td></tr>';
-      status.textContent = "0 private records returned.";
-      return;
-    }
     adminEmployeeRows = result;
-    const available = ADMIN_COLUMNS.filter(([key]) => Object.prototype.hasOwnProperty.call(result[0], key));
-    if (!available.length) throw new Error("The employees table columns do not match the expected employee fields. No data was displayed.");
-    head.innerHTML = "<tr>" + available.map(([, label]) => "<th>" + esc(label) + "</th>").join("") + "</tr>";
-    body.innerHTML = result.map(row => "<tr>" + available.map(([key]) => "<td>" + esc(row[key]) + "</td>").join("") + "</tr>").join("");
+    if (result.length) {
+      const available = ADMIN_COLUMNS.filter(([key]) => Object.prototype.hasOwnProperty.call(result[0], key));
+      if (!available.length) throw new Error("The employees table columns do not match the expected employee fields. No data was displayed.");
+    }
+    renderAdminEmployeeTable();
     status.textContent = result.length + " private employee records loaded. Sensitive fields are visible only in this authenticated admin session.";
   } catch (error) {
     head.innerHTML = "";
@@ -976,6 +1002,143 @@ adminLoginForm.addEventListener("submit", async event => {
     button.textContent = "Sign In";
   }
 });
+
+
+/* Central Employee Management: all changes write to the single employees table. */
+let employeeEditorMode = "add";
+let employeeEditingId = "";
+let showArchivedEmployees = false;
+const EMPLOYEE_EDIT_FIELDS = [
+  ["employee_id","emEmployeeId"],["name","emName"],["contact_number","emContact"],
+  ["nationality","emNationality"],["location","emLocation"],["joining_date","emJoiningDate"],
+  ["department","emDepartment"],["position","emPosition"],["iqama_number","emIqama"],
+  ["iqama_expiry","emIqamaExpiry"],["baladiya_details","emBaladiya"],["status","emStatus"],["notes","emNotes"]
+];
+function employeeIsArchived(row) {
+  const value = String(row.status || "Active").trim().toLowerCase();
+  return ["inactive","archived","former","terminated","left"].includes(value);
+}
+function employeeEditorSetStatus(message, error=false) {
+  const el=document.getElementById("employeeEditorStatus");
+  el.textContent=message;
+  el.className="admin-status"+(error?" error":"");
+}
+function resetEmployeeEditor() {
+  document.getElementById("employeeEditorForm").reset();
+  document.getElementById("emEmployeeId").disabled=false;
+  employeeEditingId="";
+  employeeEditorMode="add";
+  document.getElementById("employeeEditorTitle").textContent="Add Employee";
+  document.getElementById("employeeSaveButton").textContent="Save Employee";
+  employeeEditorSetStatus("");
+}
+function openEmployeeEditor(mode,row={}) {
+  resetEmployeeEditor();
+  employeeEditorMode=mode;
+  employeeEditingId=String(row.employee_id||"");
+  document.getElementById("employeeEditorTitle").textContent=mode==="edit"?"Edit Employee":"Add Employee";
+  document.getElementById("employeeSaveButton").textContent=mode==="edit"?"Save Changes":"Save Employee";
+  EMPLOYEE_EDIT_FIELDS.forEach(([field,id])=>{
+    const input=document.getElementById(id);
+    input.value=row[field] == null ? (field==="status"?"Active":"") : String(row[field]).slice(0,field==="notes"?2000:500);
+  });
+  if(mode==="edit") document.getElementById("emEmployeeId").disabled=true;
+  document.getElementById("employeeEditorForm").hidden=false;
+  document.getElementById("employeeEditorForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function employeeApi(path,method,body,prefer="return=representation") {
+  const response=await fetch(SUPABASE_URL+"/rest/v1/"+path,{
+    method,
+    headers:{
+      "apikey":SUPABASE_KEY,
+      "Authorization":"Bearer "+adminAccessToken,
+      "Content-Type":"application/json",
+      "Prefer":prefer
+    },
+    body:body?JSON.stringify(body):undefined
+  });
+  const result=await response.json().catch(()=>[]);
+  if(!response.ok){
+    const detail=result.message||result.details||result.hint||result.error||"Supabase request failed.";
+    throw new Error("HTTP "+response.status+": "+detail);
+  }
+  return result;
+}
+document.getElementById("employeeAddButton").addEventListener("click",()=>openEmployeeEditor("add"));
+document.getElementById("employeeCancelButton").addEventListener("click",()=>{
+  document.getElementById("employeeEditorForm").hidden=true;
+  resetEmployeeEditor();
+});
+document.getElementById("employeeShowArchivedButton").addEventListener("click",()=>{
+  showArchivedEmployees=!showArchivedEmployees;
+  document.getElementById("employeeShowArchivedButton").textContent=showArchivedEmployees?"Show Active":"Show Archived";
+  renderAdminEmployeeTable();
+});
+document.getElementById("employeeEditorForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!adminAccessToken){employeeEditorSetStatus("Admin session expired. Sign in again.",true);return;}
+  const button=document.getElementById("employeeSaveButton");
+  const payload={};
+  EMPLOYEE_EDIT_FIELDS.forEach(([field,id])=>{
+    const el=document.getElementById(id);
+    if(field==="employee_id"&&employeeEditorMode==="edit") return;
+    const value=el.value.trim();
+    payload[field]=value||null;
+  });
+  if(!payload.employee_id||!payload.name||!payload.location||!payload.department){
+    employeeEditorSetStatus("Employee ID, name, location and department are required.",true);return;
+  }
+  if(employeeEditorMode==="add") payload.status=payload.status||"Active";
+  button.disabled=true;button.textContent="Saving…";
+  try{
+    if(employeeEditorMode==="add"){
+      await employeeApi("employees","POST",payload);
+    }else{
+      await employeeApi("employees?employee_id=eq."+encodeURIComponent(employeeEditingId),"PATCH",payload);
+    }
+    document.getElementById("employeeEditorForm").hidden=true;
+    resetEmployeeEditor();
+    await loadAdminEmployeeRecords();
+    await loadEmployees();
+    await loadAccommodation();
+    document.getElementById("adminDataStatus").textContent="Employee saved. Dashboard data refreshed across connected sections.";
+  }catch(error){employeeEditorSetStatus(error.message,true);}
+  finally{button.disabled=false;button.textContent=employeeEditorMode==="edit"?"Save Changes":"Save Employee";}
+});
+async function changeEmployeeStatus(employeeId,nextStatus){
+  if(!adminAccessToken)return;
+  const row=adminEmployeeRows.find(item=>String(item.employee_id)===String(employeeId));
+  if(!row)return;
+  const action=nextStatus==="Inactive"?"deactivate/archive":"reactivate";
+  const confirmed=window.confirm("Are you sure you want to "+action+" "+(row.name||employeeId)+"? "+(nextStatus==="Inactive"?"They will disappear from active lists. Their record and appraisal history will be retained.":"They will return to active lists."));
+  if(!confirmed)return;
+  try{
+    await employeeApi("employees?employee_id=eq."+encodeURIComponent(employeeId),"PATCH",{status:nextStatus});
+    await loadAdminEmployeeRecords();
+    await loadEmployees();
+    await loadAccommodation();
+    document.getElementById("adminDataStatus").textContent=(row.name||employeeId)+" is now "+nextStatus+".";
+  }catch(error){document.getElementById("adminDataStatus").textContent=error.message;}
+}
+function renderAdminEmployeeTable(){
+  const head=document.getElementById("adminEmployeeHead"),body=document.getElementById("adminEmployeeBody");
+  const rows=adminEmployeeRows.filter(row=>employeeIsArchived(row)===showArchivedEmployees);
+  const available=ADMIN_COLUMNS.filter(([key])=>adminEmployeeRows.some(row=>Object.prototype.hasOwnProperty.call(row,key)));
+  head.innerHTML="<tr>"+available.map(([,label])=>"<th>"+esc(label)+"</th>").join("")+"<th>ACTIONS</th></tr>";
+  body.innerHTML=rows.length?rows.map(row=>{
+    const cells=available.map(([key])=>"<td>"+esc(row[key])+"</td>").join("");
+    const archived=employeeIsArchived(row);
+    const actions='<button class="btn btn-secondary" type="button" data-employee-edit="'+esc(row.employee_id)+'">Edit</button> '+
+      (archived?'<button class="btn" type="button" data-employee-reactivate="'+esc(row.employee_id)+'">Reactivate</button>':
+      '<button class="btn btn-secondary" type="button" data-employee-archive="'+esc(row.employee_id)+'">Deactivate / Archive</button>');
+    return "<tr>"+cells+"<td style=\"white-space:nowrap\">"+actions+"</td></tr>";
+  }).join(""):'<tr><td class="empty" colspan="'+(available.length+1)+'">'+(showArchivedEmployees?"No archived employees.":"No active employees.")+'</td></tr>';
+  body.querySelectorAll("[data-employee-edit]").forEach(button=>button.addEventListener("click",()=>{
+    const row=adminEmployeeRows.find(item=>String(item.employee_id)===button.dataset.employeeEdit);if(row)openEmployeeEditor("edit",row);
+  }));
+  body.querySelectorAll("[data-employee-archive]").forEach(button=>button.addEventListener("click",()=>changeEmployeeStatus(button.dataset.employeeArchive,"Inactive")));
+  body.querySelectorAll("[data-employee-reactivate]").forEach(button=>button.addEventListener("click",()=>changeEmployeeStatus(button.dataset.employeeReactivate,"Active")));
+}
 
 document.getElementById("adminReloadButton").addEventListener("click", loadAdminEmployeeRecords);
 document.getElementById("adminExportCsvButton").addEventListener("click", downloadAdminCsv);
