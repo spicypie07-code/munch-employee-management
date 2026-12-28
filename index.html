@@ -864,7 +864,13 @@ async function loadAdminEmployeeRecords() {
     const available = ADMIN_COLUMNS.filter(([key]) => Object.prototype.hasOwnProperty.call(result[0], key));
     if (!available.length) throw new Error("The employees table columns do not match the expected employee fields. No data was displayed.");
     head.innerHTML = "<tr>" + available.map(([, label]) => "<th>" + esc(label) + "</th>").join("") + "</tr>";
-    body.innerHTML = result.map(row => "<tr>" + available.map(([key]) => "<td>" + esc(row[key]) + "</td>").join("") + "</tr>").join("");
+    body.innerHTML = result.map(row => "<tr>" + available.map(([key]) => {
+  const value = row[key];
+  const display = value && typeof value === "object"
+    ? JSON.stringify(value)
+    : value;
+  return "<td>" + esc(display) + "</td>";
+}).join("") + "</tr>").join("");
     status.textContent = result.length + " private employee records loaded. Sensitive fields are visible only in this authenticated admin session.";
   } catch (error) {
     head.innerHTML = "";
@@ -1120,7 +1126,43 @@ appraisalEl("appraisalSaveDraft").addEventListener("click",()=>saveAppraisal("Dr
 appraisalEl("appraisalSubmit").addEventListener("click",()=>saveAppraisal("Pending Signature").catch(e=>appraisalMessage("appraisalFormStatus",e.message,"error")));
 appraisalEl("appraisalPrint").addEventListener("click",()=>window.print());
 appraisalAction("appraisalUploadSigned",uploadSignedAppraisal,"appraisalDocumentStatus");appraisalAction("appraisalApprove",approveAppraisal,"appraisalDocumentStatus");appraisalAction("appraisalReturn",returnAppraisal,"appraisalDocumentStatus");appraisalAction("appraisalDownloadSigned",openSignedAppraisal,"appraisalDocumentStatus");
+async function syncAppraisalAccess(){
+  const allowed=!!adminAccessToken;
+  appraisalEl("appraisalLocked").hidden=allowed;
+  appraisalEl("appraisalWorkspace").hidden=!allowed;
+
+  if(allowed){
+    populateAppraisalEmployees();
+    try {
+      await loadAppraisalHistory();
+    } catch(e) {
+      appraisalMessage("appraisalStatus",e.message||"Unable to load appraisal records.","error");
+    }
+  } else {
+    appraisalRows=[];
+    currentAppraisal=null;
+  }
+}
+
 const originalLoadAdminEmployeeRecords=loadAdminEmployeeRecords;
+
+loadAdminEmployeeRecords=async function(){
+  await originalLoadAdminEmployeeRecords();
+  await syncAppraisalAccess();
+};
+
+document.querySelectorAll('.navitem[data-page="performance"]').forEach(button=>{
+  button.addEventListener("click",()=>{
+    if(adminAccessToken) syncAppraisalAccess();
+  });
+});
+
+document.getElementById("adminSignOutButton").addEventListener("click",()=>{
+  appraisalEl("appraisalLocked").hidden=false;
+  appraisalEl("appraisalWorkspace").hidden=true;
+  appraisalRows=[];
+  currentAppraisal=null;
+});
 loadAdminEmployeeRecords=async function(){
   await originalLoadAdminEmployeeRecords();
   if(adminAccessToken){appraisalEl("appraisalLocked").hidden=true;appraisalEl("appraisalWorkspace").hidden=false;populateAppraisalEmployees();try{await loadAppraisalHistory();}catch(e){appraisalMessage("appraisalStatus",e.message,"error");}}
