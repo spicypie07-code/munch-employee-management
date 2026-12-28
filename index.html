@@ -1146,7 +1146,6 @@ async function syncAppraisalAccess(){
 
 const originalLoadAdminEmployeeRecords=loadAdminEmployeeRecords;
 
-loadAdminEmployeeRecords=async function(){
   await originalLoadAdminEmployeeRecords();
   await syncAppraisalAccess();
 };
