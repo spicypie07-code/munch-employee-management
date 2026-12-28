@@ -66,6 +66,10 @@ tr:hover td{background:#fcfbf9}
 .admin-status.error{color:var(--red)}
 .admin-status.success{color:var(--sage)}
 #adminSessionPanel h3{font:19px Georgia;color:var(--navy);margin:22px 0 8px}
+#adminEmployeeTable{font:14px 'Times New Roman',serif}
+#adminEmployeeTable td{white-space:nowrap}
+#adminEmployeeTable th{position:sticky;top:0;z-index:1}
+
 
 @media(max-width:900px){
 .shell{grid-template-columns:1fr}
@@ -229,9 +233,17 @@ tr:hover td{background:#fcfbf9}
     </form>
     <div id="adminSessionPanel" hidden>
       <div class="notice"><b>Authenticated:</b> <span id="adminSignedInEmail"></span><br>Supabase has accepted this authorised administrator session.</div>
-      <h3>Administration workspace</h3>
-      <p class="sub">Authentication is active. Employee editing, accommodation management, appraisal tools and privacy controls still need their own protected interface before they can be used.</p>
-      <button class="btn" id="adminSignOutButton" type="button">Sign Out</button>
+      <h3>Private employee records</h3>
+      <p class="sub">These records are requested only after the authorised administrator signs in. Public visitors continue to use the privacy-filtered viewer function.</p>
+      <p id="adminDataStatus" class="admin-status" role="status" aria-live="polite">Loading private records…</p>
+      <div class="tablewrap" style="margin-top:12px">
+        <table id="adminEmployeeTable" style="min-width:1500px">
+          <thead id="adminEmployeeHead"></thead>
+          <tbody id="adminEmployeeBody"><tr><td class="empty">Loading private employee records…</td></tr></tbody>
+        </table>
+      </div>
+      <button class="btn" id="adminReloadButton" type="button" style="margin-top:14px">Refresh records</button>
+      <button class="btn" id="adminSignOutButton" type="button" style="margin:14px 0 0 8px">Sign Out</button>
     </div>
   </div>
 </div>
@@ -522,6 +534,63 @@ adminRecoveryForm.addEventListener("submit", async event => {
 
 checkRecoveryLink();
 
+const ADMIN_COLUMNS = [
+  ["employee_id", "EMPLOYEE ID"], ["name", "EMPLOYEE NAME"],
+  ["contact_number", "CONTACT NUMBER"], ["nationality", "NATIONALITY"],
+  ["location", "LOCATION"], ["joining_date", "JOINING DATE"],
+  ["department", "DEPARTMENT"], ["position", "POSITION"],
+  ["iqama_number", "IQAMA NUMBER"], ["iqama_expiry", "IQAMA EXPIRY"],
+  ["baladiya_number", "BALADIYA NUMBER"], ["baladiya_expiry", "BALADIYA EXPIRY"],
+  ["status", "STATUS"], ["notes", "NOTES"]
+];
+
+async function loadAdminEmployeeRecords() {
+  const status = document.getElementById("adminDataStatus");
+  const head = document.getElementById("adminEmployeeHead");
+  const body = document.getElementById("adminEmployeeBody");
+  if (!adminAccessToken) {
+    status.textContent = "Sign in as the authorised administrator to load private records.";
+    head.innerHTML = "";
+    body.innerHTML = '<tr><td class="empty">Private records are locked.</td></tr>';
+    return;
+  }
+  status.textContent = "Loading private employee records…";
+  body.innerHTML = '<tr><td class="empty">Loading…</td></tr>';
+  try {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/employees?select=*", {
+      method: "GET",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + adminAccessToken,
+        "Accept": "application/json"
+      },
+      cache: "no-store"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = result.message || result.details || result.hint || result.error || "Supabase rejected the private employee query.";
+      throw new Error("HTTP " + response.status + ": " + detail);
+    }
+    if (!Array.isArray(result)) throw new Error("The employees table did not return a record list.");
+    if (!result.length) {
+      head.innerHTML = "";
+      body.innerHTML = '<tr><td class="empty">No employee records were returned for this admin account.</td></tr>';
+      status.textContent = "0 private records returned.";
+      return;
+    }
+    const available = ADMIN_COLUMNS.filter(([key]) => Object.prototype.hasOwnProperty.call(result[0], key));
+    if (!available.length) throw new Error("The employees table columns do not match the expected employee fields. No data was displayed.");
+    head.innerHTML = "<tr>" + available.map(([, label]) => "<th>" + esc(label) + "</th>").join("") + "</tr>";
+    body.innerHTML = result.map(row => "<tr>" + available.map(([key]) => "<td>" + esc(row[key]) + "</td>").join("") + "</tr>").join("");
+    status.textContent = result.length + " private employee records loaded. Sensitive fields are visible only in this authenticated admin session.";
+  } catch (error) {
+    head.innerHTML = "";
+    body.innerHTML = '<tr><td class="empty">Private records could not be loaded.</td></tr>';
+    status.textContent = error.message || "Unable to load private employee records.";
+    status.className = "admin-status error";
+  }
+}
+
 adminLoginForm.addEventListener("submit", async event => {
   event.preventDefault();
   const email = document.getElementById("adminEmail").value.trim().toLowerCase();
@@ -557,6 +626,7 @@ adminLoginForm.addEventListener("submit", async event => {
     adminLoginForm.hidden = true;
     adminSessionPanel.hidden = false;
     setAdminStatus("Signed in successfully.", "success");
+    await loadAdminEmployeeRecords();
   } catch (error) {
     setAdminStatus(error.message || "Unable to sign in. Please try again.", "error");
   } finally {
@@ -565,11 +635,16 @@ adminLoginForm.addEventListener("submit", async event => {
   }
 });
 
+document.getElementById("adminReloadButton").addEventListener("click", loadAdminEmployeeRecords);
+
 document.getElementById("adminSignOutButton").addEventListener("click", async () => {
   const token = adminAccessToken;
   adminAccessToken = null;
   document.getElementById("adminPassword").value = "";
   adminSessionPanel.hidden = true;
+  document.getElementById("adminEmployeeHead").innerHTML = "";
+  document.getElementById("adminEmployeeBody").innerHTML = '<tr><td class="empty">Private records are locked.</td></tr>';
+  document.getElementById("adminDataStatus").textContent = "Signed out. Private records cleared from the page.";
   adminLoginForm.hidden = false;
   setAdminStatus("Signing out…");
   try {
