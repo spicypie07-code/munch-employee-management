@@ -37,6 +37,40 @@ body{margin:0;background:var(--ivory);color:var(--ink);font-family:Arial,sans-se
 .stat strong{display:block;font:30px Georgia;color:var(--navy);margin:9px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
 .chips span{background:white;border:1px solid var(--line);border-radius:20px;padding:8px 11px;font-size:10px;color:var(--navy)}
+ /* Clickable overview cards */
+.stat-button {
+  width:100%;
+  border:0;
+  text-align:left;
+  font:inherit;
+  cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+}
+.stat-button:hover,.dept-chip:hover {
+  transform:translateY(-3px);
+  box-shadow:0 10px 22px #0b114022;
+}
+.stat-button:focus-visible,.dept-chip:focus-visible {
+  outline:3px solid var(--navy);
+  outline-offset:3px;
+}
+
+/* Department buttons */
+.dept-chip {
+  border:1px solid transparent;
+  border-radius:20px;
+  padding:10px 14px;
+  font-size:11px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.chip-occasion {background:#f5d9d8;color:#762e3b}
+.chip-character {background:#a0c4df;color:#173c62}
+.chip-orders {background:#e8d9f4;color:#54366f}
+.chip-styro {background:#f6e6b8;color:#70521a}
+.chip-baker {background:#cbd9ce;color:#284b39}
+.chip-trainer {background:#d8def7;color:#303d79}
+.chip-deco {background:#f2c9b8;color:#773e2b}
 .notice{background:white;border-left:4px solid var(--sky);border-radius:9px;padding:13px 15px;font-size:11px;color:#606579;line-height:1.6;margin:16px 0}
 .panel{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:16px}
 .panelhead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
@@ -128,13 +162,19 @@ tr:hover td{background:#fcfbf9}
 <div class="h1">Workforce Overview</div>
 <p class="sub">A unified view of employee records, accommodation, compliance and performance.</p>
 <div class="stats">
-<div class="stat"><small>TOTAL EMPLOYEES</small><strong id="total">—</strong><small>Roster records</small></div>
-<div class="stat"><small>JEDDAH FACTORY</small><strong id="jed">—</strong><small>Employee records</small></div>
-<div class="stat"><small>RIYADH FACTORY</small><strong id="riy">—</strong><small>Employee records</small></div>
-<div class="stat"><small>CHARACTER CAKE</small><strong id="char">—</strong><small>Department records</small></div>
+<button type="button" class="stat stat-button stat-total" data-filter="all"><small>TOTAL EMPLOYEES</small><strong id="total">—</strong><small>Show all employees</small></button>
+<button type="button" class="stat stat-button stat-jeddah" data-location="Jeddah Factory"><small>JEDDAH FACTORY</small><strong id="jed">—</strong><small>Show Jeddah employees</small></button>
+<button type="button" class="stat stat-button stat-riyadh" data-location="Riyadh Factory"><small>RIYADH FACTORY</small><strong id="riy">—</strong><small>Show Riyadh employees</small></button>
+<button type="button" class="stat stat-button stat-character" data-department="Character Cake"><small>CHARACTER CAKE</small><strong id="char">—</strong><small>Show Character Cake team</small></button>
 </div>
 <div class="chips">
-<span>Occasion Cake</span><span>Character Cake</span><span>Other Orders</span><span>Styro</span><span>Baker</span><span>Trainer</span><span>Deco</span>
+<button type="button" class="dept-chip chip-occasion" data-department="Occasion Cake">Occasion Cake</button>
+<button type="button" class="dept-chip chip-character" data-department="Character Cake">Character Cake</button>
+<button type="button" class="dept-chip chip-orders" data-department="Other Orders">Other Orders</button>
+<button type="button" class="dept-chip chip-styro" data-department="Styro">Styro</button>
+<button type="button" class="dept-chip chip-baker" data-department="Baker">Baker</button>
+<button type="button" class="dept-chip chip-trainer" data-department="Trainer">Trainer</button>
+<button type="button" class="dept-chip chip-deco" data-department="Deco">Deco</button>
 </div>
 <div class="notice">
 <b>Public directory:</b> Mobile numbers appear only when enabled in privacy settings. Iqama / ID values are masked; only the last four digits may be shown. Full document numbers remain restricted to authorised administrators.
@@ -532,6 +572,39 @@ document.getElementById("reset").addEventListener("click", () => {
   document.getElementById("loc").value = "";
   document.getElementById("dept").value = "";
   render();
+});
+ /* Overview cards and department quick filters */
+function openEmployeeDirectoryFilter(location = "", department = "") {
+  document.getElementById("q").value = "";
+  document.getElementById("loc").value = location;
+  document.getElementById("dept").value = department;
+
+  document.querySelector('[data-page="employees"]').click();
+  render();
+
+  document.getElementById("employees").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+document.querySelectorAll(".stat-button").forEach(button => {
+  button.addEventListener("click", () => {
+    if (button.dataset.filter === "all") {
+      openEmployeeDirectoryFilter("", "");
+    } else {
+      openEmployeeDirectoryFilter(
+        button.dataset.location || "",
+        button.dataset.department || ""
+      );
+    }
+  });
+});
+
+document.querySelectorAll(".dept-chip").forEach(button => {
+  button.addEventListener("click", () => {
+    openEmployeeDirectoryFilter("", button.dataset.department);
+  });
 });
 
 /* Supabase administrator authentication */
