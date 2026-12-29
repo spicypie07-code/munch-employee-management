@@ -195,13 +195,75 @@ tr:hover td{background:#f8f8fb}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{height:auto;position:relative;padding:10px 12px}.brand{font-size:22px;padding:8px 10px 14px;margin-bottom:5px}.brand:before{display:none}.brand small,.navlabel{display:none}.side nav{display:flex;overflow-x:auto;gap:4px;padding:4px 0}.navitem{white-space:nowrap;width:auto;flex:0 0 auto;padding:10px 12px}.main{padding:16px 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.side nav{flex-wrap:nowrap}.main{padding:12px 9px}.h1{font-size:29px}.stats{gap:9px}.stat{min-height:105px;padding:14px}.stat strong{font-size:30px}.panelhead{padding:14px}.panelhead h2{font-size:18px}.top{font-size:10px}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
 
+
+/* Premium Munch executive dashboard */
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 9px;padding:13px 12px 24px}
+.brand:before{display:none}
+.brand-en{font:700 27px Georgia,serif;letter-spacing:-.5px;color:#fff}
+.brand-en em{font-style:normal;color:var(--pink)}
+.brand-ar{font:700 19px Georgia,serif;color:#f5d9d8}
+.brand small{flex-basis:100%;margin-top:4px}
+.dashboard-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:150px;padding:18px 26px;margin:20px 0 18px;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,#fffdfa 0%,#f8eeee 57%,#dce8f0 100%);border:1px solid #fff;box-shadow:var(--shadow)}
+.dashboard-hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:5%;top:-170px;background:rgba(245,217,216,.72);box-shadow:70px 65px 0 10px rgba(160,196,223,.42)}
+.dashboard-hero>*{position:relative;z-index:1}
+.dashboard-hero .eyebrow{margin:0 0 9px}
+.dashboard-hero .h1{margin:0;font-size:clamp(29px,3vw,43px)}
+.dashboard-hero .sub{margin:9px 0 0;max-width:680px}
+.hero-signature{display:flex;align-items:center;gap:12px;color:var(--navy);font:15px Georgia,serif;line-height:1.5;white-space:nowrap}
+.hero-signature b{color:var(--red)}
+.hero-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;color:var(--red);font-size:26px;box-shadow:0 5px 18px #0b114018}
+#overview .stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 18px}
+#overview .stat{min-height:142px;padding:17px 16px 15px;border-radius:17px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+#overview .stat:after{width:115px;height:115px;right:-38px;bottom:-58px}
+#overview .stat small{font-size:9px;letter-spacing:.55px;line-height:1.4}
+#overview .stat strong{font-size:34px;margin:8px 0 3px}
+#overview .stat-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffffa8;color:var(--navy);font:22px Georgia;margin-bottom:7px}
+#overview .stat-jeddah{background:linear-gradient(140deg,#fff,#dceaf4)}
+#overview .stat-riyadh{background:linear-gradient(140deg,#fff,#e0e9e2)}
+#overview .stat-madina{background:linear-gradient(140deg,#fff,#f4e6d7)}
+#overview .stat-character{background:linear-gradient(140deg,#fff,#dceaf4)}
+#overview .stat-occasion{background:linear-gradient(140deg,#fff,#f5d9d8)}
+.dashboard-grid{display:grid;grid-template-columns:1.05fr 1.15fr 1fr;gap:15px;margin:0 0 17px}
+.analytics-card{min-width:0;min-height:260px;padding:19px 20px;border:1px solid #e5e1da;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:var(--shadow)}
+.analytics-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid #eeeef1}
+.analytics-heading h2{margin:0;color:var(--navy);font:19px Georgia,serif}
+.analytics-icon{color:var(--red);font-size:20px}
+.analytics-note{margin-left:auto;color:var(--muted);font:10px Arial,sans-serif}
+.distribution-content{display:flex;align-items:center;justify-content:center;gap:20px;padding:20px 0 5px}
+.donut-chart{width:148px;height:148px;flex:0 0 148px;border-radius:50%;display:grid;place-items:center;background:#e9edf4;position:relative}
+.donut-chart:before{content:"";position:absolute;inset:19px;border-radius:50%;background:#fff}
+.donut-chart>div{z-index:1;display:grid;text-align:center;gap:2px;color:var(--navy)}
+.donut-chart strong{font:29px Georgia,serif}
+.donut-chart small{font:11px Arial,sans-serif;color:var(--muted)}
+.chart-legend{display:grid;gap:11px;min-width:0;flex:1}
+.legend-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;font:11px Arial,sans-serif;color:#32394f}
+.legend-dot{width:9px;height:9px;border-radius:50%}
+.legend-row b{font-size:11px;color:var(--navy)}
+.location-chart,.position-chart{display:grid;gap:15px;padding-top:21px}
+.location-row{display:grid;grid-template-columns:95px minmax(0,1fr) 25px;gap:9px;align-items:center;font:11px Arial,sans-serif;color:#3c4357}
+.chart-track{height:13px;border-radius:20px;background:#f0f1f4;overflow:hidden}
+.chart-fill{height:100%;border-radius:20px;min-width:2px}
+.location-row b,.position-row b{font:700 11px Arial,sans-serif;color:var(--navy);text-align:right}
+.position-row{display:grid;grid-template-columns:105px minmax(0,1fr) 25px;gap:8px;align-items:center;font:11px Arial,sans-serif;color:#3c4357}
+.position-row .chart-track{height:11px}
+.chart-empty{font:12px Arial,sans-serif;color:var(--muted);padding:15px 0}
+#overview .panel{margin-top:15px}
+#overview .panelhead{background:linear-gradient(90deg,#fff,#f8f7f5)}
+#overview .panelhead h2:before{content:"♙  ";color:var(--red)}
+#overview table{min-width:760px}
+#overview th{background:#edf1f7;color:var(--navy)}
+#overview td{font-size:14px}
+#overview .chips{margin:15px 0}
+@media(max-width:1450px){#overview .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.position-card{grid-column:1/-1}}
+@media(max-width:900px){.dashboard-hero{padding:19px}.hero-signature{display:none}#overview .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}.position-card{grid-column:auto}.distribution-content{justify-content:flex-start}}
+@media(max-width:560px){.dashboard-hero{padding:17px 15px;min-height:130px}.dashboard-hero .h1{font-size:27px}#overview .stats{gap:9px}#overview .stat{min-height:125px;padding:13px}#overview .stat strong{font-size:29px}.analytics-card{padding:15px}.distribution-content{gap:12px}.donut-chart{width:116px;height:116px;flex-basis:116px}.donut-chart:before{inset:15px}.donut-chart strong{font-size:24px}.legend-row{font-size:10px}.location-row{grid-template-columns:82px minmax(0,1fr) 20px}.position-row{grid-template-columns:90px minmax(0,1fr) 20px}}
 </style>
 </head>
 
 <body>
 <div class="shell">
 <aside class="side">
-<div class="brand">MUNCH<small>BAKERY · PEOPLE & OPERATIONS</small></div>
+<div class="brand"><span class="brand-en">MUNCH <em>BAKERY</em></span><span class="brand-ar" lang="ar" dir="rtl">منش بيكري</span><small>BAKERY · PEOPLE & OPERATIONS</small></div>
 <nav>
 <div class="navlabel">WORKSPACE</div>
 <button class="navitem active" data-page="overview">▦ Executive Overview</button>
@@ -225,14 +287,35 @@ tr:hover td{background:#f8f8fb}
 </div>
 
 <section id="overview" class="section active">
-<div class="eyebrow">PEOPLE & OPERATIONS</div>
-<div class="h1">Workforce Overview</div>
-<p class="sub">A unified view of employee records, accommodation, compliance and performance.</p>
+<div class="dashboard-hero">
+  <div>
+    <div class="eyebrow">PEOPLE & OPERATIONS</div>
+    <div class="h1">Workforce Management Dashboard</div>
+    <p class="sub">A complete view of our people, locations and operations across Munch Bakery.</p>
+  </div>
+  <div class="hero-signature"><span class="hero-mark">✦</span><span>Our People.<br><b>Our Strength.</b></span></div>
+</div>
 <div class="stats">
-<button type="button" class="stat stat-button stat-total" data-filter="all"><small>TOTAL EMPLOYEES</small><strong id="total">—</strong><small>Show all employees</small></button>
-<button type="button" class="stat stat-button stat-jeddah" data-location="Jeddah Factory"><small>JEDDAH FACTORY</small><strong id="jed">—</strong><small>Show Jeddah employees</small></button>
-<button type="button" class="stat stat-button stat-riyadh" data-location="Riyadh Factory"><small>RIYADH FACTORY</small><strong id="riy">—</strong><small>Show Riyadh employees</small></button>
-<button type="button" class="stat stat-button stat-character" data-department="Character Cake"><small>CHARACTER CAKE</small><strong id="char">—</strong><small>Show Character Cake team</small></button>
+<button type="button" class="stat stat-button stat-total" data-filter="all"><span class="stat-icon">♟</span><small>TOTAL EMPLOYEES</small><strong id="total">—</strong><small>Active employee records</small></button>
+<button type="button" class="stat stat-button stat-jeddah" data-location="Jeddah Factory"><span class="stat-icon">⌂</span><small>JEDDAH FACTORY</small><strong id="jed">—</strong><small>View Jeddah team</small></button>
+<button type="button" class="stat stat-button stat-riyadh" data-location="Riyadh Factory"><span class="stat-icon">⌂</span><small>RIYADH FACTORY</small><strong id="riy">—</strong><small>View Riyadh team</small></button>
+<button type="button" class="stat stat-button stat-madina" data-location="Madina"><span class="stat-icon">⌂</span><small>MADINA</small><strong id="mad">—</strong><small>View Madina team</small></button>
+<button type="button" class="stat stat-button stat-character" data-department="Character Cake"><span class="stat-icon">✿</span><small>CHARACTER CAKE</small><strong id="char">—</strong><small>Creative production team</small></button>
+<button type="button" class="stat stat-button stat-occasion" data-department="Occasion Cake"><span class="stat-icon">✧</span><small>OCCASION CAKE</small><strong id="occasion">—</strong><small>Celebration cake team</small></button>
+</div>
+<div class="dashboard-grid">
+  <article class="analytics-card distribution-card">
+    <div class="analytics-heading"><span class="analytics-icon">◉</span><h2>Employee Distribution</h2><span class="analytics-note">By department</span></div>
+    <div class="distribution-content"><div id="departmentDonut" class="donut-chart"><div><strong id="donutTotal">—</strong><small>Employees</small></div></div><div id="departmentLegend" class="chart-legend"><span class="chart-empty">Loading employee data…</span></div></div>
+  </article>
+  <article class="analytics-card location-card">
+    <div class="analytics-heading"><span class="analytics-icon">⌖</span><h2>Headcount by Location</h2><span class="analytics-note">Active records</span></div>
+    <div id="locationChart" class="location-chart"><span class="chart-empty">Loading employee data…</span></div>
+  </article>
+  <article class="analytics-card position-card">
+    <div class="analytics-heading"><span class="analytics-icon">▤</span><h2>Workforce by Position</h2><span class="analytics-note">Top roles</span></div>
+    <div id="positionChart" class="position-chart"><span class="chart-empty">Loading employee data…</span></div>
+  </article>
 </div>
 <div class="chips">
 <button type="button" class="dept-chip chip-occasion" data-department="Occasion Cake">Occasion Cake</button>
@@ -243,20 +326,17 @@ tr:hover td{background:#f8f8fb}
 <button type="button" class="dept-chip chip-trainer" data-department="Trainer">Trainer</button>
 <button type="button" class="dept-chip chip-deco" data-department="Deco">Deco</button>
 </div>
-<div class="notice">
-<b>Public directory:</b> Mobile numbers appear only when enabled in privacy settings. Iqama / ID values are masked; only the last four digits may be shown. Full document numbers remain restricted to authorised administrators.
-</div>
+<div class="notice"><b>Privacy protected:</b> Public employee information follows the dashboard privacy settings. Full Iqama / ID details remain restricted to authorised administrators.</div>
 <div class="panel">
-<div class="panelhead"><h2>Employee snapshot</h2><span id="overviewcount" class="sub">Loading…</span></div>
+<div class="panelhead"><h2>Employee Directory</h2><span id="overviewcount" class="sub">Loading…</span></div>
 <div class="tablewrap">
 <table>
-<thead><tr><th>EMPLOYEE NAME</th><th>ID</th><th>LOCATION</th><th>DEPARTMENT</th><th>POSITION</th><th>NATIONALITY</th><th>MOBILE</th><th>IQAMA / ID</th></tr></thead>
-<tbody id="overviewbody"><tr><td colspan="6" class="empty">Connecting to database…</td></tr></tbody>
+<thead><tr><th>EMPLOYEE NAME</th><th>EMPLOYEE ID</th><th>LOCATION</th><th>DEPARTMENT</th><th>POSITION</th><th>NATIONALITY</th><th>MOBILE</th><th>IQAMA / ID</th></tr></thead>
+<tbody id="overviewbody"><tr><td colspan="8" class="empty">Connecting to database…</td></tr></tbody>
 </table>
 </div>
 </div>
 </section>
-
 <section id="employees" class="section">
 <div class="eyebrow">WORKFORCE</div>
 <div class="h1">Employee Directory</div>
@@ -542,6 +622,32 @@ function showError(message) {
   ["reportTotal","reportJeddah","reportRiyadh","reportCharacter"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent="—"; });
 }
 
+
+function renderDashboardAnalytics() {
+  const total = employees.length;
+  const palette = ["#0b1140","#f0aeb4","#a0c4df","#4e6f5e","#c9a46a","#8e82b8","#a02d2e","#7c9d9a"];
+  const countBy = key => employees.reduce((map,row)=>{const value=String(row[key]||"Not specified").trim()||"Not specified";map.set(value,(map.get(value)||0)+1);return map;},new Map());
+  const departments = [...countBy("department").entries()].sort((a,b)=>b[1]-a[1]);
+  const positions = [...countBy("position").entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const locations = ["Jeddah Factory","Riyadh Factory","Madina"].map(name=>[name,employees.filter(e=>e.location===name).length]);
+  const donut=document.getElementById("departmentDonut");
+  const legend=document.getElementById("departmentLegend");
+  const totalLabel=document.getElementById("donutTotal");
+  if(!donut||!legend||!totalLabel)return;
+  totalLabel.textContent=total;
+  if(!total){donut.style.background="#e9edf4";legend.innerHTML='<span class="chart-empty">No employee records available.</span>';return;}
+  let cursor=0;
+  const stops=departments.map(([name,count],i)=>{const from=cursor;cursor+=count/total*100;return palette[i%palette.length]+" "+from.toFixed(2)+"% "+cursor.toFixed(2)+"%";});
+  donut.style.background="conic-gradient("+stops.join(",")+")";
+  legend.innerHTML=departments.map(([name,count],i)=>'<div class="legend-row"><span class="legend-dot" style="background:'+palette[i%palette.length]+'"></span><span>'+esc(name)+'</span><b>'+count+' · '+Math.round(count/total*100)+'%</b></div>').join("");
+  const maxLocation=Math.max(1,...locations.map(x=>x[1]));
+  document.getElementById("locationChart").innerHTML=locations.map(([name,count],i)=>'<div class="location-row"><span>'+esc(name.replace(" Factory",""))+'</span><div class="chart-track"><div class="chart-fill" style="width:'+(count/maxLocation*100).toFixed(1)+'%;background:'+["#0b1140","#f0aeb4","#4e6f5e"][i]+'"></div></div><b>'+count+'</b></div>').join("");
+  const maxPosition=Math.max(1,...positions.map(x=>x[1]));
+  document.getElementById("positionChart").innerHTML=positions.length?positions.map(([name,count],i)=>'<div class="position-row"><span>'+esc(name)+'</span><div class="chart-track"><div class="chart-fill" style="width:'+(count/maxPosition*100).toFixed(1)+'%;background:'+palette[i%palette.length]+'"></div></div><b>'+count+'</b></div>').join(""):'<span class="chart-empty">Position data is not available.</span>';
+  const mad=document.getElementById("madinaCount");
+  if(mad)mad.textContent=locations[2][1];
+}
+ 
 function renderCompliance() {
   const body = document.getElementById("complianceBody");
   const count = document.getElementById("complianceCount");
@@ -599,6 +705,9 @@ async function loadEmployees() {
       employees.filter(e => e.location === "Riyadh Factory").length;
     document.getElementById("char").textContent =
       employees.filter(e => e.department === "Character Cake").length;
+    document.getElementById("mad").textContent = employees.filter(e => e.location === "Madina").length;
+    document.getElementById("occasion").textContent = employees.filter(e => e.department === "Occasion Cake").length;
+    renderDashboardAnalytics();
     document.getElementById("reportTotal").textContent = employees.length;
     document.getElementById("reportJeddah").textContent = employees.filter(e => e.location === "Jeddah Factory").length;
     document.getElementById("reportRiyadh").textContent = employees.filter(e => e.location === "Riyadh Factory").length;
