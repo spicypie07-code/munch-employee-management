@@ -406,6 +406,14 @@ tr:hover td{background:#fcfbf9}
 </main>
 </div>
 
+<div id="employeeProfileModal" hidden role="dialog" aria-modal="true" aria-labelledby="employeeProfileTitle" style="position:fixed;inset:0;z-index:10000;background:rgba(8,13,45,.62);padding:20px;overflow:auto">
+  <div style="max-width:820px;margin:4vh auto;background:#eeece6;border-radius:16px;padding:22px;box-shadow:0 20px 60px #0005">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="eyebrow">EMPLOYEE RECORD</div><h2 id="employeeProfileTitle" style="margin:4px 0;color:#0b1140">Employee Profile</h2></div><button class="btn btn-secondary" id="employeeProfileClose" type="button">Close</button></div>
+    <div id="employeeProfileContent" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px"></div>
+    <div id="employeeAccommodationEditor" hidden style="margin-top:20px;padding:16px;background:#fff;border:1px solid #d8d5cc;border-radius:12px"><h3 style="margin-top:0;color:#0b1140">Accommodation</h3><p class="sub">Admin-only. Room and bed assignments are saved to existing accommodation records.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><label>Living status<select id="profileLivingStatus"><option value="Resident">Company Accommodation</option><option value="Outside">Outside</option></select></label><label>Room number<input id="profileRoomNumber" inputmode="numeric"></label><label>Bed number<input id="profileBedNumber" inputmode="numeric"></label></div><button class="btn" id="profileSaveAccommodation" type="button" style="margin-top:12px">Save Accommodation</button><p id="profileAccommodationStatus" class="admin-status" role="status"></p></div>
+    <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" id="employeeProfileEdit" type="button" hidden>Edit Profile</button></div>
+  </div>
+</div>
 <script>
 "use strict";
 
@@ -456,7 +464,7 @@ function render() {
 
   document.getElementById("tbody").innerHTML = filtered.length
     ? filtered.map(employee =>
-        '<tr><td>' + esc(employee.name) +
+        '<tr><td><button type="button" data-open-employee-profile="'+esc(employee.employee_id)+'" style="border:0;background:none;padding:0;color:var(--navy);font:inherit;text-decoration:underline;cursor:pointer">'+esc(employee.name)+'</button>' +
         '</td><td>' + esc(employee.employee_id) +
         '</td><td>' + esc(employee.location) +
         '</td><td>' + tag(employee.department) +
@@ -1238,6 +1246,45 @@ appraisalEl("appraisalPrint").addEventListener("click",()=>{
     section.classList.toggle("active", section.id === "performance")
   );
   window.print();
+});
+
+
+/* Employee profile modal and existing accommodation-table editor. */
+let currentProfileEmployeeId = "";
+function profileField(label,value){return '<div style="padding:12px;background:#fff;border-radius:10px;border:1px solid #ddd8ce"><small style="display:block;color:#666;font-size:11px;letter-spacing:.06em">'+esc(label)+'</small><strong style="display:block;margin-top:5px;color:#0b1140;overflow-wrap:anywhere">'+esc(value||"—")+'</strong></div>';}
+function openEmployeeProfile(employeeId){
+  const publicRow=employees.find(x=>String(x.employee_id)===String(employeeId));
+  const privateRow=adminEmployeeRows.find(x=>String(x.employee_id)===String(employeeId));
+  const row=privateRow||publicRow;if(!row)return;currentProfileEmployeeId=String(employeeId);
+  const accommodation=accommodationRows.find(x=>String(x.employee_id)===currentProfileEmployeeId)||{};
+  document.getElementById("employeeProfileTitle").textContent=row.name||"Employee Profile";
+  const fields=[["Employee ID",row.employee_id],["Name",row.name],["Contact number",row.contact_number],["Nationality",row.nationality],["Location",row.location],["Joining date",dateFmt(row.joining_date)],["Department",row.department],["Position",row.position],["Employment status",row.employment_status||"Active"],["Iqama number",adminAccessToken?(row.iqama_number||"—"):maskIqama(row.iqama_number)],["Iqama expiry",row.iqama_expiry],["Baladiya details",row.baladiya_details],["Notes",row.notes]];
+  document.getElementById("employeeProfileContent").innerHTML=fields.map(([k,v])=>profileField(k,v)).join("");
+  const isAdmin=!!adminAccessToken;document.getElementById("employeeProfileEdit").hidden=!isAdmin;document.getElementById("employeeAccommodationEditor").hidden=!isAdmin;
+  document.getElementById("profileLivingStatus").value=String(accommodation.living_status||"Outside").toLowerCase()==="resident"?"Resident":"Outside";
+  document.getElementById("profileRoomNumber").value=accommodation.room_number||"";document.getElementById("profileBedNumber").value=accommodation.bed_number||"";
+  const outside=document.getElementById("profileLivingStatus").value==="Outside";document.getElementById("profileRoomNumber").disabled=outside;document.getElementById("profileBedNumber").disabled=outside;
+  document.getElementById("profileAccommodationStatus").textContent="";
+  document.getElementById("employeeProfileModal").hidden=false;
+}
+document.getElementById("tbody").addEventListener("click",event=>{const button=event.target.closest("[data-open-employee-profile]");if(button)openEmployeeProfile(button.dataset.openEmployeeProfile);});
+document.getElementById("employeeProfileClose").addEventListener("click",()=>document.getElementById("employeeProfileModal").hidden=true);
+document.getElementById("employeeProfileModal").addEventListener("click",event=>{if(event.target.id==="employeeProfileModal")event.currentTarget.hidden=true;});
+document.getElementById("employeeProfileEdit").addEventListener("click",()=>{const row=adminEmployeeRows.find(x=>String(x.employee_id)===currentProfileEmployeeId);if(!row||!adminAccessToken)return;document.getElementById("employeeProfileModal").hidden=true;openEmployeeEditor("edit",row);});
+document.getElementById("profileLivingStatus").addEventListener("change",event=>{const outside=event.target.value==="Outside";document.getElementById("profileRoomNumber").disabled=outside;document.getElementById("profileBedNumber").disabled=outside;if(outside){document.getElementById("profileRoomNumber").value="";document.getElementById("profileBedNumber").value="";}});
+document.getElementById("profileSaveAccommodation").addEventListener("click",async()=>{
+  const status=document.getElementById("profileAccommodationStatus"),button=document.getElementById("profileSaveAccommodation");
+  if(!adminAccessToken||!currentProfileEmployeeId){status.textContent="Admin session required.";return;}
+  const living=document.getElementById("profileLivingStatus").value,room=document.getElementById("profileRoomNumber").value.trim(),bed=document.getElementById("profileBedNumber").value.trim();
+  if(living==="Resident"&&(!/^\d+$/.test(room)||!/^\d+$/.test(bed))){status.textContent="Enter numeric room and bed numbers.";return;}
+  if(living==="Resident"){const clash=accommodationRows.find(x=>String(x.employee_id)!==currentProfileEmployeeId&&String(x.living_status||"").toLowerCase()==="resident"&&String(x.room_number)===room&&String(x.bed_number)===bed);if(clash){status.textContent="This bed is already assigned to "+(clash.name||clash.employee_id)+".";return;}}
+  button.disabled=true;status.textContent="Saving…";
+  try{
+    const payload={employee_id:currentProfileEmployeeId,living_status:living,room_number:living==="Resident"?room:null,bed_number:living==="Resident"?bed:null,occupancy_status:living==="Resident"?"Occupied":"Living Outside"};
+    await employeeApi("accommodation?on_conflict=employee_id","POST",payload,"resolution=merge-duplicates,return=representation");
+    await loadAccommodation();status.textContent="Accommodation saved. Room Matrix and staff directories refreshed.";
+    const active=document.getElementById("profileLivingStatus");active.value=living;
+  }catch(error){status.textContent=error.message||"Could not save accommodation.";}finally{button.disabled=false;}
 });
 
 /* Start dashboard */
