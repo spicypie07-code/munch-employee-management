@@ -483,10 +483,6 @@ function showError(message) {
   document.getElementById("jed").textContent = "—";
   document.getElementById("riy").textContent = "—";
   document.getElementById("char").textContent = "—";
-  document.getElementById("reportTotal").textContent = employees.length;
-  document.getElementById("reportJeddah").textContent = employees.filter(e => e.location === "Jeddah Factory").length;
-  document.getElementById("reportRiyadh").textContent = employees.filter(e => e.location === "Riyadh Factory").length;
-  document.getElementById("reportCharacter").textContent = employees.filter(e => e.department === "Character Cake").length;
   ["reportTotal","reportJeddah","reportRiyadh","reportCharacter"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent="—"; });
 }
 
@@ -538,7 +534,7 @@ async function loadEmployees() {
       throw new Error("The viewer_employees function did not return an array.");
     }
 
-    employees = data.filter(employee => !["inactive","archived","former","terminated","left"].includes(String(employee.status || "Active").trim().toLowerCase()));
+    employees = data.filter(employee => !["inactive","archived","former","terminated","left"].includes(String(employee.employment_status || "Active").trim().toLowerCase()));
 
     document.getElementById("total").textContent = employees.length;
     document.getElementById("jed").textContent =
@@ -547,6 +543,10 @@ async function loadEmployees() {
       employees.filter(e => e.location === "Riyadh Factory").length;
     document.getElementById("char").textContent =
       employees.filter(e => e.department === "Character Cake").length;
+    document.getElementById("reportTotal").textContent = employees.length;
+    document.getElementById("reportJeddah").textContent = employees.filter(e => e.location === "Jeddah Factory").length;
+    document.getElementById("reportRiyadh").textContent = employees.filter(e => e.location === "Riyadh Factory").length;
+    document.getElementById("reportCharacter").textContent = employees.filter(e => e.department === "Character Cake").length;
 
     document.getElementById("overviewcount").textContent =
       employees.length + " records loaded";
@@ -853,7 +853,7 @@ const ADMIN_COLUMNS = [
   ["department", "DEPARTMENT"], ["position", "POSITION"],
   ["iqama_number", "IQAMA NUMBER"], ["iqama_expiry", "IQAMA EXPIRY"],
   ["baladiya_details", "BALADIYA DETAILS"], ["appraisal", "APPRAISAL"],
-  ["status", "EMPLOYMENT STATUS"], ["notes", "NOTES"]
+  ["employment_status", "EMPLOYMENT STATUS"], ["notes", "NOTES"]
 ];
 let adminEmployeeRows = [];
 
@@ -903,7 +903,7 @@ async function importAdminCsv(file) {
   try {
     const rows=parseCsv(await file.text());
     if(!rows.length) throw new Error("The CSV is empty or could not be read.");
-    const alias={employee_id:["employee_id","emp_id","id"],name:["name","employee_name"],contact_number:["contact_number","contact","mobile","phone"],nationality:["nationality"],location:["location"],joining_date:["joining_date","joining"],department:["department"],position:["position","job_title"],iqama_number:["iqama_number","iqama","iqama_id"],iqama_expiry:["iqama_expiry","iqama_expiry_date"],baladiya_details:["baladiya_details","baladiya_number","baladiya_card","baladiya"],appraisal:["appraisal"],status:["employment_status","status"],notes:["notes"]};
+    const alias={employee_id:["employee_id","emp_id","id"],name:["name","employee_name"],contact_number:["contact_number","contact","mobile","phone"],nationality:["nationality"],location:["location"],joining_date:["joining_date","joining"],department:["department"],position:["position","job_title"],iqama_number:["iqama_number","iqama","iqama_id"],iqama_expiry:["iqama_expiry","iqama_expiry_date"],baladiya_details:["baladiya_details","baladiya_number","baladiya_card","baladiya"],appraisal:["appraisal"],employment_status:["employment_status","status"],notes:["notes"]};
     const fields=Object.keys(alias);
     let updated=0, missing=0, failed=[];
     for(const row of rows){
@@ -1033,10 +1033,10 @@ const EMPLOYEE_EDIT_FIELDS = [
   ["employee_id","emEmployeeId"],["name","emName"],["contact_number","emContact"],
   ["nationality","emNationality"],["location","emLocation"],["joining_date","emJoiningDate"],
   ["department","emDepartment"],["position","emPosition"],["iqama_number","emIqama"],
-  ["iqama_expiry","emIqamaExpiry"],["baladiya_details","emBaladiya"],["status","emStatus"],["notes","emNotes"]
+  ["iqama_expiry","emIqamaExpiry"],["baladiya_details","emBaladiya"],["employment_status","emStatus"],["notes","emNotes"]
 ];
 function employeeIsArchived(row) {
-  const value = String(row.status || "Active").trim().toLowerCase();
+  const value = String(row.employment_status || "Active").trim().toLowerCase();
   return ["inactive","archived","former","terminated","left"].includes(value);
 }
 function employeeEditorSetStatus(message, error=false) {
@@ -1109,7 +1109,7 @@ document.getElementById("employeeEditorForm").addEventListener("submit",async ev
   if(!payload.employee_id||!payload.name||!payload.location||!payload.department){
     employeeEditorSetStatus("Employee ID, name, location and department are required.",true);return;
   }
-  if(employeeEditorMode==="add") payload.status=payload.status||"Active";
+  if(employeeEditorMode==="add") payload.employment_status=payload.employment_status||"Active";
   button.disabled=true;button.textContent="Saving…";
   try{
     if(employeeEditorMode==="add"){
@@ -1134,7 +1134,7 @@ async function changeEmployeeStatus(employeeId,nextStatus){
   const confirmed=window.confirm("Are you sure you want to "+action+" "+(row.name||employeeId)+"? "+(nextStatus==="Inactive"?"They will disappear from active lists. Their record and appraisal history will be retained.":"They will return to active lists."));
   if(!confirmed)return;
   try{
-    await employeeApi("employees?employee_id=eq."+encodeURIComponent(employeeId),"PATCH",{status:nextStatus});
+    await employeeApi("employees?employee_id=eq."+encodeURIComponent(employeeId),"PATCH",{employment_status:nextStatus});
     await loadAdminEmployeeRecords();
     await loadEmployees();
     await loadAccommodation();
