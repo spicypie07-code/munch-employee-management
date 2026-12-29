@@ -303,7 +303,30 @@ tr:hover td{background:#fcfbf9}
 
 <section id="reports" class="section">
 <div class="eyebrow">REPORTING</div><div class="h1">Reports & Excel</div>
-<div class="panel"><div class="placeholder"><h3>Operational reports</h3>Excel export and operational reports are not enabled in this read-only version.</div></div>
+<p class="sub">Workforce reporting and employee data exchange. Summary information is public; importing and exporting employee records requires administrator sign-in.</p>
+<div class="stats">
+  <div class="stat"><small>ACTIVE EMPLOYEES</small><strong id="reportTotal">—</strong><small>Live roster</small></div>
+  <div class="stat"><small>JEDDAH FACTORY</small><strong id="reportJeddah">—</strong><small>Active employees</small></div>
+  <div class="stat"><small>RIYADH FACTORY</small><strong id="reportRiyadh">—</strong><small>Active employees</small></div>
+  <div class="stat"><small>CHARACTER CAKE</small><strong id="reportCharacter">—</strong><small>Active employees</small></div>
+</div>
+<div class="panel"><div class="panelhead"><h2>Operational overview</h2><span class="sub">Privacy-filtered live data</span></div>
+<p class="sub">Counts reflect the employee records available to the public dashboard. Confidential fields such as full Iqama details and salary are not included in public reports.</p></div>
+<div id="reportsAdminTools" hidden>
+      <div class="panel" style="padding:14px;margin:14px 0;background:#f8f7f3">
+        <h3 style="margin-top:0">Excel / CSV data management</h3>
+        <p class="sub">Download the latest database records, edit the CSV in Excel, then upload it to update existing employees by Employee ID. Empty cells are ignored; employees are not duplicated.</p>
+        <div class="filters" style="margin:10px 0 0">
+          <button class="btn" id="adminExportCsvButton" type="button">Download CSV</button>
+          <label class="btn btn-secondary" for="adminImportCsvInput" style="cursor:pointer">Upload CSV</label>
+          <input id="adminImportCsvInput" type="file" accept=".csv,text/csv" hidden>
+        </div>
+        <p id="adminImportStatus" class="admin-status" role="status" aria-live="polite">Only upload a CSV exported from this dashboard or using the same employee column headers.</p>
+      </div>
+
+
+</div>
+<div id="reportsAdminLocked" class="notice">Administrator sign-in is required to download employee CSV records or upload updates. Sign in through Admin Settings to unlock these controls.</div>
 </section>
 
 <section id="admin" class="section">
@@ -336,17 +359,6 @@ tr:hover td{background:#fcfbf9}
       <div class="notice"><b>Authenticated:</b> <span id="adminSignedInEmail"></span><br>Supabase has accepted this authorised administrator session.</div>
       <h3>Private employee records</h3>
       <p class="sub">These records are requested only after the authorised administrator signs in. Public visitors continue to use the privacy-filtered viewer function.</p>
-      <div class="panel" style="padding:14px;margin:14px 0;background:#f8f7f3">
-        <h3 style="margin-top:0">Excel / CSV data management</h3>
-        <p class="sub">Download the latest database records, edit the CSV in Excel, then upload it to update existing employees by Employee ID. Empty cells are ignored; employees are not duplicated.</p>
-        <div class="filters" style="margin:10px 0 0">
-          <button class="btn" id="adminExportCsvButton" type="button">Download CSV</button>
-          <label class="btn btn-secondary" for="adminImportCsvInput" style="cursor:pointer">Upload CSV</label>
-          <input id="adminImportCsvInput" type="file" accept=".csv,text/csv" hidden>
-        </div>
-        <p id="adminImportStatus" class="admin-status" role="status" aria-live="polite">Only upload a CSV exported from this dashboard or using the same employee column headers.</p>
-      </div>
-
       <div class="panel" style="padding:14px;margin:14px 0;background:#f8f7f3">
         <h3 style="margin-top:0">Employee Management</h3>
         <p class="sub">Add a new employee, edit existing details, or deactivate/reactivate an employee. Deactivation keeps the employee record and appraisal history.</p>
@@ -471,6 +483,11 @@ function showError(message) {
   document.getElementById("jed").textContent = "—";
   document.getElementById("riy").textContent = "—";
   document.getElementById("char").textContent = "—";
+  document.getElementById("reportTotal").textContent = employees.length;
+  document.getElementById("reportJeddah").textContent = employees.filter(e => e.location === "Jeddah Factory").length;
+  document.getElementById("reportRiyadh").textContent = employees.filter(e => e.location === "Riyadh Factory").length;
+  document.getElementById("reportCharacter").textContent = employees.filter(e => e.department === "Character Cake").length;
+  ["reportTotal","reportJeddah","reportRiyadh","reportCharacter"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent="—"; });
 }
 
 function renderCompliance() {
@@ -719,6 +736,8 @@ async function restoreAdminSession() {
     document.getElementById("adminSignedInEmail").textContent = ADMIN_EMAIL;
     adminLoginForm.hidden = true;
     adminSessionPanel.hidden = false;
+    document.getElementById("reportsAdminTools").hidden = false;
+    document.getElementById("reportsAdminLocked").hidden = true;
     setAdminStatus("Session restored. You are still signed in.", "success");
     await loadAdminEmployeeRecords();
     appraisalSetWorkspace();
@@ -992,6 +1011,8 @@ adminLoginForm.addEventListener("submit", async event => {
     document.getElementById("adminPassword").value = "";
     adminLoginForm.hidden = true;
     adminSessionPanel.hidden = false;
+    document.getElementById("reportsAdminTools").hidden = false;
+    document.getElementById("reportsAdminLocked").hidden = true;
     setAdminStatus("Signed in successfully.", "success");
     await loadAdminEmployeeRecords();
     appraisalSetWorkspace();
@@ -1149,6 +1170,8 @@ document.getElementById("adminSignOutButton").addEventListener("click", async ()
   clearAdminSession();
   document.getElementById("adminPassword").value = "";
   adminSessionPanel.hidden = true;
+  document.getElementById("reportsAdminTools").hidden = true;
+  document.getElementById("reportsAdminLocked").hidden = false;
   appraisalSetWorkspace();
   adminEmployeeRows = [];
   document.getElementById("adminEmployeeHead").innerHTML = "";
