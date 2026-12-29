@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--ivory);color:var(--ink);font-family:Arial,sans-serif}
 .shell{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
-.side{background:linear-gradient(160deg,var(--navy),#26346b);color:white;padding:22px 15px;position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+.side{background:linear-gradient(160deg,var(--navy),#26346b);color:white;padding:22px 15px;position:sticky;top:0;height:100vh;min-height:100vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent}.side nav{display:block;min-height:max-content;padding-bottom:28px}.side nav .navitem{display:block;width:100%;white-space:normal;text-align:left}.side nav .navlabel{display:block}.side::-webkit-scrollbar{width:7px}.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:8px}.side::-webkit-scrollbar-track{background:transparent}
 .brand{font:bold 25px Georgia;padding:8px 10px 25px;letter-spacing:1px}
 .brand small{display:block;font:10px Arial;color:var(--sky);letter-spacing:2px;margin-top:7px}
 .navlabel{font-size:9px;color:#b9c4e6;letter-spacing:2px;padding:15px 10px 7px}
