@@ -453,12 +453,104 @@ tr:hover td{background:#f8f8fb}
   #overview .shop-sign-whiteboard{left:51%;top:2.6%;width:47.6%;height:31.2%;padding:2% 3%}
   #overview .shop-sign-whiteboard svg{width:94%;height:90%}
 }
+
+/* Purpose-built mobile experience. Desktop layout remains unchanged. */
+.mobile-header,.mobile-bottom-nav,.mobile-backdrop{display:none}
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .shell{display:block;min-height:100vh}
+  .mobile-backdrop{display:block;position:fixed;inset:0;background:rgba(5,10,35,.58);z-index:1000;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+  .mobile-backdrop.active{opacity:1;visibility:visible}
+  .side,.shell .side{
+    position:fixed!important;left:0;top:0;bottom:0;width:min(84vw,320px);
+    height:100dvh!important;min-height:0!important;max-height:100dvh;
+    padding:22px 16px!important;overflow-y:auto!important;overflow-x:hidden!important;
+    transform:translateX(-105%);transition:transform .24s ease;z-index:1001;
+    box-shadow:18px 0 45px rgba(4,9,35,.25);overscroll-behavior:contain
+  }
+  .side.mobile-open{transform:translateX(0)}
+  .side .brand{display:block!important;font-size:26px!important;padding:12px 12px 25px!important;margin:0 0 14px!important}
+  .side .brand:before{display:block!important}
+  .side .brand small{display:block!important}
+  .side nav{display:block!important;min-height:max-content;padding:4px 0 28px!important;overflow:visible!important}
+  .side nav .navlabel{display:block!important}
+  .side nav .navitem{display:block!important;width:100%!important;white-space:normal!important;text-align:left!important;padding:13px 12px!important;margin:4px 0!important;font-size:14px!important}
+  .mobile-header{
+    display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;
+    gap:8px;margin:0 -12px 12px;padding:12px 13px 14px;
+    color:#fff;background:linear-gradient(145deg,#080e35,#17245c);
+    border-bottom:3px solid #e5b52b;border-radius:0 0 15px 15px;
+    box-shadow:0 7px 18px rgba(11,17,64,.13)
+  }
+  .mobile-menu-button{width:42px;height:42px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:25px Arial;cursor:pointer}
+  .mobile-brand{text-align:center;min-width:0;line-height:1.1}
+  .mobile-brand span{display:block;font:600 11px Georgia;letter-spacing:1.5px;color:#f5d9d8}
+  .mobile-brand strong{display:block;font:700 28px Georgia;letter-spacing:1.2px;margin:3px 0}
+  .mobile-brand small{display:block;font:8px Arial;letter-spacing:1.1px;color:#c8d8eb}
+  .mobile-notification{font-size:22px}
+  .main{width:100%;max-width:none;margin:0;padding:0 12px 94px!important}
+  .top{position:static!important;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:13px!important;margin:0 0 15px;border-radius:14px}
+  .breadcrumb{font-size:11px;line-height:1.5}
+  .top-actions{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%}
+  .global-search{width:100%;min-width:0!important}
+  .global-search input{font-size:14px!important}
+  .live{align-self:flex-start;font-size:10px}
+  #overview>.eyebrow,#overview>.h1,#overview>.sub{display:none}
+  #overview .brand-hero{width:100%;max-width:100%;margin:0 0 16px;border-radius:16px;overflow:hidden}
+  #overview .brand-hero>img{display:block;width:100%;height:auto;object-fit:cover}
+  #overview .stats.executive-kpis,#overview .stats{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;margin:12px 0 16px!important
+  }
+  #overview .stats>.stat{min-width:0;min-height:105px;padding:13px!important;border-radius:16px}
+  #overview .stats>.stat small{font-size:9px;line-height:1.35}
+  #overview .stats>.stat strong{font-size:30px;line-height:1.05;margin:8px 0 6px}
+  .executive-analytics{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  .analytics-panel{width:100%;min-width:0}
+  .distribution-body{justify-content:center;flex-wrap:wrap;gap:14px;padding:16px 12px;min-height:0}
+  .donut{width:132px;height:132px}
+  .donut:before{inset:13px}
+  .chart-legend{min-width:125px}
+  .location-chart{min-height:0;padding:17px 13px}
+  .chips{gap:7px}
+  .dept-chip{font-size:10px;padding:9px 11px}
+  .panel{margin-top:13px;border-radius:15px}
+  .panelhead{padding:14px;flex-wrap:wrap}
+  .panelhead h2{font-size:17px}
+  .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px;gap:8px}
+  .filters input{grid-column:1/-1}
+  .filters input,.filters select{width:100%;font-size:13px}
+  .tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .file-library{grid-template-columns:minmax(0,1fr);padding:12px}
+  .file-card{align-items:flex-start}
+  .mobile-bottom-nav{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+    position:fixed;left:9px;right:9px;bottom:max(8px,env(safe-area-inset-bottom));
+    z-index:900;padding:7px 6px;background:rgba(255,255,255,.96);
+    border:1px solid #e4e2dc;border-radius:19px;
+    box-shadow:0 8px 30px rgba(11,17,64,.17);backdrop-filter:blur(16px)
+  }
+  .mobile-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:55px;padding:6px 2px;border:0;border-radius:13px;background:transparent;color:#0b1140;font:600 9px Arial;cursor:pointer}
+  .mobile-tab span{font:21px Arial;line-height:1}
+  .mobile-tab.active{background:#0b1140;color:#fff}
+  .mobile-tab:focus-visible,.mobile-menu-button:focus-visible{outline:3px solid #e5b52b;outline-offset:2px}
+  .foot{padding:14px 3px 8px}
+}
+@media(max-width:390px){
+  .main{padding-left:9px!important;padding-right:9px!important}
+  .mobile-header{margin-left:-9px;margin-right:-9px}
+  #overview .stats>.stat{padding:11px!important}
+  #overview .stats>.stat strong{font-size:27px}
+  .mobile-tab{font-size:8px}
+}
+
 </style>
 </head>
 
 <body>
 <div class="shell">
-<aside class="side">
+<div class="mobile-backdrop" id="mobileBackdrop" aria-hidden="true"></div>
+<aside class="side" id="appSidebar" aria-label="Main navigation">
 <div class="brand">MUNCH<small>BAKERY · PEOPLE & OPERATIONS</small></div>
 <nav>
 <div class="navlabel">WORKSPACE</div>
@@ -478,6 +570,11 @@ tr:hover td{background:#f8f8fb}
 </aside>
 
 <main class="main">
+<div class="mobile-header">
+  <button class="mobile-menu-button" id="mobileMenuOpen" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <div class="mobile-brand"><span>Munch Bakery</span><strong>MUNCH</strong><small>BAKERY · PEOPLE &amp; OPERATIONS</small></div>
+  <button class="mobile-menu-button mobile-notification" type="button" aria-label="Notifications" title="Notifications">♧</button>
+</div>
 <div class="top">
 <span class="breadcrumb">⌂ &nbsp; Munch Bakery &nbsp;/&nbsp; People Management &nbsp;/&nbsp; <b id="crumb">Overview</b></span>
 <div class="top-actions"><label class="global-search">⌕ <input id="globalSearch" type="search" placeholder="Search employees, ID or position…" aria-label="Search employees"></label><span class="live"><i class="dot"></i><b id="sync">Connecting to Supabase…</b></span></div>
@@ -737,6 +834,13 @@ tr:hover td{background:#f8f8fb}
 
 <div class="foot">Munch Bakery · Original brand palette · Times New Roman employee data</div>
 </main>
+<nav class="mobile-bottom-nav" aria-label="Quick navigation">
+  <button type="button" class="mobile-tab active" data-mobile-page="overview"><span>⌂</span>Home</button>
+  <button type="button" class="mobile-tab" data-mobile-page="employees"><span>♙</span>Employees</button>
+  <button type="button" class="mobile-tab" data-mobile-page="rooms"><span>▤</span>Rooms</button>
+  <button type="button" class="mobile-tab" data-mobile-page="reports"><span>▥</span>Reports</button>
+  <button type="button" class="mobile-tab" id="mobileMore"><span>⊞</span>More</button>
+</nav>
 </div>
 
 <div id="employeeProfileModal" hidden role="dialog" aria-modal="true" aria-labelledby="employeeProfileTitle" style="position:fixed;inset:0;z-index:10000;background:rgba(8,13,45,.62);padding:20px;overflow:auto">
@@ -1728,6 +1832,43 @@ fileEl("publicFileInput").addEventListener("change",async event=>{
 });
 syncPublicFileAdminControls();
 loadPublicFiles();
+
+
+/* Mobile drawer and quick navigation. Existing page navigation remains authoritative. */
+(function initMobileNavigation(){
+  const sidebar=document.getElementById("appSidebar");
+  const backdrop=document.getElementById("mobileBackdrop");
+  const openButton=document.getElementById("mobileMenuOpen");
+  const moreButton=document.getElementById("mobileMore");
+  const bottomTabs=[...document.querySelectorAll(".mobile-tab[data-mobile-page]")];
+  if(!sidebar||!backdrop||!openButton)return;
+  function closeDrawer(){
+    sidebar.classList.remove("mobile-open");backdrop.classList.remove("active");
+    openButton.setAttribute("aria-expanded","false");backdrop.setAttribute("aria-hidden","true");
+    document.body.style.overflow="";
+  }
+  function openDrawer(){
+    sidebar.classList.add("mobile-open");backdrop.classList.add("active");
+    openButton.setAttribute("aria-expanded","true");backdrop.setAttribute("aria-hidden","false");
+    document.body.style.overflow="hidden";
+  }
+  openButton.addEventListener("click",()=>sidebar.classList.contains("mobile-open")?closeDrawer():openDrawer());
+  backdrop.addEventListener("click",closeDrawer);
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeDrawer();});
+  sidebar.querySelectorAll(".navitem").forEach(item=>item.addEventListener("click",closeDrawer));
+  bottomTabs.forEach(tab=>tab.addEventListener("click",()=>{
+    const target=document.querySelector('.side .navitem[data-page="'+tab.dataset.mobilePage+'"]');
+    if(target)target.click();
+    bottomTabs.forEach(x=>x.classList.toggle("active",x===tab));
+    if(tab.dataset.mobilePage==="overview")window.scrollTo({top:0,behavior:"smooth"});
+  }));
+  if(moreButton)moreButton.addEventListener("click",openDrawer);
+  document.querySelectorAll(".side .navitem").forEach(item=>item.addEventListener("click",()=>{
+    const page=item.dataset.page;
+    bottomTabs.forEach(tab=>tab.classList.toggle("active",tab.dataset.mobilePage===page));
+    if(!bottomTabs.some(tab=>tab.dataset.mobilePage===page))bottomTabs.forEach(tab=>tab.classList.remove("active"));
+  }));
+})();
 
 /* Start dashboard */
 loadEmployees();
