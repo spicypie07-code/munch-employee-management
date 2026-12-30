@@ -267,6 +267,39 @@ tr:hover td{background:#f8f8fb}
   .executive-kpis .stat strong{font-size:25px}
 }
 
+
+/* Definitive executive KPI layout: six cards on one desktop row */
+#overview .stats.executive-kpis{
+  display:grid !important;
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  gap:10px !important;
+  width:100%;
+}
+#overview .stats.executive-kpis > .stat{
+  min-width:0;
+  min-height:100px;
+  padding:12px 10px;
+}
+#overview .stats.executive-kpis > .stat small{
+  font-size:9px;
+  line-height:1.3;
+}
+#overview .stats.executive-kpis > .stat strong{
+  font-size:26px;
+  margin:7px 0 6px;
+}
+@media(max-width:900px){
+  #overview .stats.executive-kpis{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+}
+@media(max-width:560px){
+  #overview .stats.executive-kpis{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:9px !important;
+  }
+}
+
 </style>
 </head>
 
