@@ -544,6 +544,56 @@ tr:hover td{background:#f8f8fb}
   .mobile-tab{font-size:8px}
 }
 
+
+/* Mobile workspace navigation refinement: keep the full workspace list inside the menu drawer. */
+@media(max-width:760px){
+  .shell>.side#appSidebar{
+    display:block!important;
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    width:min(86vw,330px)!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:calc(22px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    background:linear-gradient(165deg,#080e35 0%,#111c50 58%,#26346b 100%)!important;
+    transform:translate3d(-110%,0,0);
+    visibility:hidden;
+    pointer-events:none;
+    transition:transform .25s ease,visibility .25s ease;
+    z-index:1001!important;
+  }
+  .shell>.side#appSidebar.mobile-open{
+    transform:translate3d(0,0,0);
+    visibility:visible;
+    pointer-events:auto;
+  }
+  .shell>.side#appSidebar nav{
+    display:block!important;
+    width:100%;
+    padding:4px 0 calc(34px + env(safe-area-inset-bottom))!important;
+  }
+  .shell>.side#appSidebar .navlabel{
+    display:block!important;
+    margin-top:12px;
+  }
+  .shell>.side#appSidebar .navitem{
+    display:block!important;
+    width:100%!important;
+    min-height:43px;
+    text-align:left!important;
+    white-space:normal!important;
+  }
+  .mobile-header{position:relative;z-index:2}
+  .mobile-menu-button{touch-action:manipulation}
+  .mobile-bottom-nav{padding-bottom:max(7px,env(safe-area-inset-bottom))}
+  body.mobile-drawer-open{overflow:hidden!important}
+}
+
 </style>
 </head>
 
