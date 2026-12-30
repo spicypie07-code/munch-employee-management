@@ -292,15 +292,7 @@ tr:hover td{background:#f8f8fb}
 <div class="notice">
 <b>Public directory:</b> Mobile numbers appear only when enabled in privacy settings. Iqama / ID values are masked; only the last four digits may be shown. Full document numbers remain restricted to authorised administrators.
 </div>
-<div class="panel">
-<div class="panelhead"><h2>Employee snapshot</h2><span id="overviewcount" class="sub">Loading…</span></div>
-<div class="tablewrap">
-<table>
-<thead><tr><th>EMPLOYEE NAME</th><th>ID</th><th>LOCATION</th><th>DEPARTMENT</th><th>POSITION</th><th>NATIONALITY</th><th>MOBILE</th><th>IQAMA / ID</th></tr></thead>
-<tbody id="overviewbody"><tr><td colspan="6" class="empty">Connecting to database…</td></tr></tbody>
-</table>
-</div>
-</div>
+
 </section>
 
 <section id="employees" class="section">
@@ -597,11 +589,6 @@ function renderExecutiveCharts() {
 
 function showError(message) {
   document.getElementById("sync").textContent = "SUPABASE CONNECTION ERROR";
-  document.getElementById("overviewcount").textContent = "Data unavailable";
-
-  document.getElementById("overviewbody").innerHTML =
-    '<tr><td colspan="8" class="empty">' + esc(message) + '</td></tr>';
-
   document.getElementById("tbody").innerHTML =
     '<tr><td colspan="9" class="empty">Could not load employee records.</td></tr>';
 
@@ -678,23 +665,6 @@ async function loadEmployees() {
     document.getElementById("reportJeddah").textContent = employees.filter(e => e.location === "Jeddah Factory").length;
     document.getElementById("reportRiyadh").textContent = employees.filter(e => e.location === "Riyadh Factory").length;
     document.getElementById("reportCharacter").textContent = employees.filter(e => e.department === "Character Cake").length;
-
-    document.getElementById("overviewcount").textContent =
-      employees.length + " records loaded";
-
-    document.getElementById("overviewbody").innerHTML =
-      employees.length
-        ? employees.slice(0, 10).map(employee =>
-            '<tr><td>' + esc(employee.name) +
-            '</td><td>' + esc(employee.employee_id) +
-            '</td><td>' + esc(employee.location) +
-            '</td><td>' + tag(employee.department) +
-            '</td><td>' + esc(employee.position) +
-            '</td><td>' + esc(employee.nationality) +
-            '</td><td>' + esc(employee.contact_number) +
-            '</td><td>' + esc(maskIqama(employee.iqama_number)) + '</td></tr>'
-          ).join("")
-        : '<tr><td colspan="6" class="empty">No employee records found in Supabase.</td></tr>';
 
     render();
     renderCompliance();
