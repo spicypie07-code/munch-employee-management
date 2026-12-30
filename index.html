@@ -195,6 +195,45 @@ tr:hover td{background:#f8f8fb}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{height:auto;min-height:0;position:relative;padding:10px 12px;overflow:visible}.brand{font-size:22px;padding:8px 10px 14px;margin-bottom:5px}.brand:before{display:none}.brand small,.navlabel{display:none}.side nav{display:flex;flex-direction:column;align-items:stretch;overflow:visible;gap:3px;padding:4px 0 12px}.side nav .navitem{display:block;white-space:normal;width:100%;flex:0 0 auto;text-align:left;padding:11px 12px;margin:2px 0}.main{padding:16px 14px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.side nav{flex-direction:column;flex-wrap:nowrap;overflow:visible}.side nav .navitem{width:100%;white-space:normal}.main{padding:12px 9px}.h1{font-size:29px}.stats{gap:9px}.stat{min-height:105px;padding:14px}.stat strong{font-size:30px}.panelhead{padding:14px}.panelhead h2{font-size:18px}.top{font-size:10px}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
 
+
+/* Executive reference-inspired visual layer */
+.top{position:sticky;top:10px;z-index:5;backdrop-filter:blur(14px);min-height:58px}
+.breadcrumb{font:600 13px Georgia,serif;color:var(--navy)}
+.top-actions{display:flex;align-items:center;gap:12px;min-width:0}
+.global-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dedce0;border-radius:28px;padding:0 13px;color:var(--navy);min-width:min(340px,35vw);font:22px Arial}
+.global-search input{border:0!important;outline:0!important;box-shadow:none!important;width:100%;padding:10px 0!important;font:12px Arial;background:transparent}
+.executive-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0 16px}
+.executive-kpis .stat{min-height:118px;padding:17px 19px}
+.executive-kpis .stat:nth-child(1){background:linear-gradient(135deg,#fff,#e4edf8)}
+.executive-kpis .stat:nth-child(2){background:linear-gradient(135deg,#fff,#f5d9d8)}
+.executive-kpis .stat:nth-child(3){background:linear-gradient(135deg,#fff,#dce9f5)}
+.executive-kpis .stat:nth-child(4){background:linear-gradient(135deg,#fff,#e5eee2)}
+.executive-kpis .stat:nth-child(5){background:linear-gradient(135deg,#fff,#f5d9d8)}
+.executive-kpis .stat:nth-child(6){background:linear-gradient(135deg,#fff,#f8ead7)}
+.executive-analytics{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 20px}
+.analytics-panel{margin:0;min-width:0}
+.distribution-body{display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,42px);padding:22px;min-height:220px}
+.donut{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#0b1140 0deg,#a0c4df 120deg,#f5d9d8 240deg,#4e6f5e 360deg);flex:0 0 auto;position:relative}
+.donut:before{content:"";position:absolute;inset:17px;border-radius:50%;background:white}
+.donut>div{position:relative;display:grid;text-align:center;gap:3px}
+.donut strong{font:34px Georgia;color:var(--navy)}
+.donut small{font:11px Arial;color:var(--muted)}
+.chart-legend{display:grid;gap:11px;min-width:130px;font:12px Arial;color:#333b57}
+.legend-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.legend-name{display:flex;align-items:center;gap:7px}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.legend-value{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.location-chart{padding:22px 20px 18px;display:grid;gap:17px;min-height:220px;align-content:center}
+.location-row{display:grid;grid-template-columns:110px minmax(40px,1fr) 28px;align-items:center;gap:10px;font:11px Arial;color:#4c5367}
+.location-track{height:13px;border-radius:20px;background:#f0f0f2;overflow:hidden}
+.location-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#0b1140,#7188b7)}
+.location-row:nth-child(2) .location-fill{background:linear-gradient(90deg,#d88d9b,#f5d9d8)}
+.location-row:nth-child(3) .location-fill{background:linear-gradient(90deg,#4e6f5e,#b8cbbb)}
+.location-row strong{text-align:right;color:var(--navy);font:700 13px Georgia}
+#overview .panel:not(.analytics-panel){margin-top:18px}
+@media(max-width:900px){.executive-analytics{grid-template-columns:1fr}.top{position:static}.top-actions{flex-wrap:wrap}.global-search{min-width:min(100%,300px)}}
+@media(max-width:560px){.executive-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.executive-kpis .stat{padding:13px;min-height:102px}.executive-kpis .stat strong{font-size:29px}.top{align-items:stretch;gap:9px}.top-actions{width:100%;align-items:stretch}.global-search{width:100%;min-width:0}.live{align-self:flex-start}.distribution-body{padding:17px 12px;gap:16px;flex-wrap:wrap}.donut{width:142px;height:142px}.donut:before{inset:14px}.chart-legend{flex:1;min-width:125px}.location-chart{padding:18px 12px}.location-row{grid-template-columns:90px minmax(35px,1fr) 24px;gap:7px}.breadcrumb{font-size:11px}}
+
 </style>
 </head>
 
@@ -220,19 +259,25 @@ tr:hover td{background:#f8f8fb}
 
 <main class="main">
 <div class="top">
-<span>Munch Bakery / People Management / <span id="crumb">Overview</span></span>
-<span class="live"><i class="dot"></i><b id="sync">Connecting to Supabase…</b></span>
+<span class="breadcrumb">⌂ &nbsp; Munch Bakery &nbsp;/&nbsp; People Management &nbsp;/&nbsp; <b id="crumb">Executive Dashboard</b></span>
+<div class="top-actions"><label class="global-search">⌕ <input id="globalSearch" type="search" placeholder="Search employees, ID or position…" aria-label="Search employees"></label><span class="live"><i class="dot"></i><b id="sync">Connecting to Supabase…</b></span></div>
 </div>
 
 <section id="overview" class="section active">
 <div class="eyebrow">PEOPLE & OPERATIONS</div>
 <div class="h1">Workforce Overview</div>
 <p class="sub">A unified view of employee records, accommodation, compliance and performance.</p>
-<div class="stats">
-<button type="button" class="stat stat-button stat-total" data-filter="all"><small>TOTAL EMPLOYEES</small><strong id="total">—</strong><small>Show all employees</small></button>
-<button type="button" class="stat stat-button stat-jeddah" data-location="Jeddah Factory"><small>JEDDAH FACTORY</small><strong id="jed">—</strong><small>Show Jeddah employees</small></button>
-<button type="button" class="stat stat-button stat-riyadh" data-location="Riyadh Factory"><small>RIYADH FACTORY</small><strong id="riy">—</strong><small>Show Riyadh employees</small></button>
-<button type="button" class="stat stat-button stat-character" data-department="Character Cake"><small>CHARACTER CAKE</small><strong id="char">—</strong><small>Show Character Cake team</small></button>
+<div class="stats executive-kpis">
+<button type="button" class="stat stat-button stat-total" data-filter="all"><small>TOTAL EMPLOYEES</small><strong id="total">—</strong><small>Active workforce</small></button>
+<button type="button" class="stat stat-button stat-jeddah" data-location="Jeddah Factory"><small>JEDDAH FACTORY</small><strong id="jed">—</strong><small>Active employees</small></button>
+<button type="button" class="stat stat-button stat-riyadh" data-location="Riyadh Factory"><small>RIYADH FACTORY</small><strong id="riy">—</strong><small>Active employees</small></button>
+<button type="button" class="stat stat-button stat-madina" data-location="Madina"><small>MADINA</small><strong id="mad">—</strong><small>Active employees</small></button>
+<button type="button" class="stat stat-button stat-character" data-department="Character Cake"><small>CHARACTER CAKE</small><strong id="char">—</strong><small>Team members</small></button>
+<button type="button" class="stat stat-button stat-occasion" data-department="Occasion Cake"><small>OCCASION CAKE</small><strong id="occasion">—</strong><small>Team members</small></button>
+</div>
+<div class="executive-analytics">
+<div class="panel analytics-panel"><div class="panelhead"><h2>Employee Distribution</h2><span class="sub">Live workforce</span></div><div class="distribution-body"><div class="donut" id="departmentDonut"><div><strong id="donutTotal">—</strong><small>Employees</small></div></div><div class="chart-legend" id="departmentLegend"><span class="empty">Loading department data…</span></div></div></div>
+<div class="panel analytics-panel"><div class="panelhead"><h2>Headcount by Location</h2><span class="sub">Active employees</span></div><div class="location-chart" id="locationChart"><span class="empty">Loading location data…</span></div></div>
 </div>
 <div class="chips">
 <button type="button" class="dept-chip chip-occasion" data-department="Occasion Cake">Occasion Cake</button>
@@ -525,6 +570,29 @@ function render() {
     : '<tr><td colspan="9" class="empty">No matching employees found.</td></tr>';
 }
 
+function renderExecutiveCharts() {
+  const palette = ["#0b1140","#a0c4df","#f0aeb7","#4e6f5e","#d7b16d","#8a82b7","#d98f6f","#8ca6b8"];
+  const counts = new Map();
+  employees.forEach(e => { const key=String(e.department || "Unassigned").trim() || "Unassigned"; counts.set(key,(counts.get(key)||0)+1); });
+  const entries = [...counts.entries()].sort((a,b)=>b[1]-a[1]);
+  const total = employees.length;
+  const donut = document.getElementById("departmentDonut");
+  const legend = document.getElementById("departmentLegend");
+  const totalNode = document.getElementById("donutTotal");
+  if (totalNode) totalNode.textContent = total;
+  if (donut && total) {
+    let angle=0;
+    const stops=entries.map(([name,count],i)=>{const start=angle;angle+=count/total*360;return palette[i%palette.length]+" "+start.toFixed(2)+"deg "+angle.toFixed(2)+"deg";});
+    donut.style.background="conic-gradient("+stops.join(",")+")";
+  } else if(donut) donut.style.background="#e8e8ec";
+  if (legend) legend.innerHTML = entries.length ? entries.map(([name,count],i)=>'<div class="legend-row"><span class="legend-name"><i class="legend-dot" style="background:'+palette[i%palette.length]+'"></i>'+esc(name)+'</span><b class="legend-value">'+count+' · '+Math.round(count/Math.max(total,1)*100)+'%</b></div>').join("") : '<span class="empty">No department data available.</span>';
+  const locations=["Jeddah Factory","Riyadh Factory","Madina"];
+  const locationCounts=locations.map(name=>[name,employees.filter(e=>e.location===name).length]);
+  const max=Math.max(1,...locationCounts.map(x=>x[1]));
+  const locationChart=document.getElementById("locationChart");
+  if(locationChart) locationChart.innerHTML=locationCounts.map(([name,count])=>'<div class="location-row"><span>'+esc(name)+'</span><div class="location-track"><div class="location-fill" style="width:'+Math.round(count/max*100)+'%"></div></div><strong>'+count+'</strong></div>').join("");
+}
+
 function showError(message) {
   document.getElementById("sync").textContent = "SUPABASE CONNECTION ERROR";
   document.getElementById("overviewcount").textContent = "Data unavailable";
@@ -599,6 +667,11 @@ async function loadEmployees() {
       employees.filter(e => e.location === "Riyadh Factory").length;
     document.getElementById("char").textContent =
       employees.filter(e => e.department === "Character Cake").length;
+    document.getElementById("mad").textContent =
+      employees.filter(e => e.location === "Madina").length;
+    document.getElementById("occasion").textContent =
+      employees.filter(e => e.department === "Occasion Cake").length;
+    renderExecutiveCharts();
     document.getElementById("reportTotal").textContent = employees.length;
     document.getElementById("reportJeddah").textContent = employees.filter(e => e.location === "Jeddah Factory").length;
     document.getElementById("reportRiyadh").textContent = employees.filter(e => e.location === "Riyadh Factory").length;
@@ -685,6 +758,19 @@ async function loadAccommodation() {
 }
 
 /* Navigation */
+const globalSearch = document.getElementById("globalSearch");
+if (globalSearch) globalSearch.addEventListener("input", () => {
+  const q = globalSearch.value.trim();
+  const target = document.getElementById("q");
+  if (target) target.value = q;
+  if (q) {
+    document.querySelectorAll(".navitem").forEach(item=>item.classList.toggle("active",item.dataset.page==="employees"));
+    document.querySelectorAll(".section").forEach(section=>section.classList.toggle("active",section.id==="employees"));
+    const crumb=document.getElementById("crumb"); if(crumb) crumb.textContent="Employee Directory";
+    render();
+  }
+});
+
 document.querySelectorAll(".navitem").forEach(button => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".navitem").forEach(item =>
