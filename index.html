@@ -234,6 +234,39 @@ tr:hover td{background:#f8f8fb}
 @media(max-width:900px){.executive-analytics{grid-template-columns:1fr}.top{position:static}.top-actions{flex-wrap:wrap}.global-search{min-width:min(100%,300px)}}
 @media(max-width:560px){.executive-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.executive-kpis .stat{padding:13px;min-height:102px}.executive-kpis .stat strong{font-size:29px}.top{align-items:stretch;gap:9px}.top-actions{width:100%;align-items:stretch}.global-search{width:100%;min-width:0}.live{align-self:flex-start}.distribution-body{padding:17px 12px;gap:16px;flex-wrap:wrap}.donut{width:142px;height:142px}.donut:before{inset:14px}.chart-legend{flex:1;min-width:125px}.location-chart{padding:18px 12px}.location-row{grid-template-columns:90px minmax(35px,1fr) 24px;gap:7px}.breadcrumb{font-size:11px}}
 
+
+/* Six compact KPI cards in one desktop row */
+.executive-kpis{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:10px;
+  margin:18px 0 14px;
+}
+.executive-kpis .stat{
+  min-width:0;
+  min-height:104px;
+  padding:13px 12px;
+  border-radius:14px;
+}
+.executive-kpis .stat small{
+  display:block;
+  font-size:9px;
+  line-height:1.35;
+  letter-spacing:.035em;
+}
+.executive-kpis .stat strong{
+  font-size:27px;
+  line-height:1.05;
+  margin:8px 0 7px;
+}
+@media(max-width:900px){
+  .executive-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .executive-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .executive-kpis .stat{min-height:96px;padding:12px}
+  .executive-kpis .stat strong{font-size:25px}
+}
+
 </style>
 </head>
 
