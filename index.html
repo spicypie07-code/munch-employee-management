@@ -300,6 +300,20 @@ tr:hover td{background:#f8f8fb}
   }
 }
 
+
+/* Munch brand photo showcase */
+.brand-showcase{display:grid;gap:14px;margin:22px 0 20px}
+.brand-feature{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(220px,.95fr);align-items:stretch;overflow:hidden;background:rgba(255,255,255,.88);border:1px solid #e5e1da;border-radius:19px;box-shadow:0 12px 28px rgba(11,17,64,.07);min-width:0}
+.brand-feature-image{min-height:190px;background:linear-gradient(135deg,#f8f4ed,#eeece6);overflow:hidden}
+.brand-feature-image img{display:block;width:100%;height:100%;min-height:190px;max-height:245px;object-fit:cover;object-position:center}
+.product-feature .brand-feature-image img{object-fit:contain;padding:10px 16px}
+.shop-feature .brand-feature-image img{object-position:center 53%}
+.brand-feature-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,2.5vw,34px);background:linear-gradient(135deg,#fff,#f8f4ef)}
+.brand-kicker{font:700 9px Arial,sans-serif;letter-spacing:2px;color:#4e6f5e}
+.brand-feature-copy h2{font:clamp(21px,2.1vw,30px) Georgia,serif;line-height:1.15;color:#0b1140;margin:10px 0}
+.brand-feature-copy p{font:12px/1.7 Arial,sans-serif;color:#72778a;margin:0;max-width:390px}
+@media(max-width:650px){.brand-feature{grid-template-columns:1fr}.brand-feature-image{min-height:160px}.brand-feature-image img{min-height:160px;max-height:210px}.brand-feature-copy{padding:17px 19px}.brand-feature-copy h2{font-size:23px}}
+
 </style>
 </head>
 
@@ -333,6 +347,24 @@ tr:hover td{background:#f8f8fb}
 <div class="eyebrow">PEOPLE & OPERATIONS</div>
 <div class="h1">Workforce Overview</div>
 <p class="sub">A unified view of employee records, accommodation, compliance and performance.</p>
+<div class="brand-showcase" aria-label="Munch Bakery brand showcase">
+  <article class="brand-feature product-feature">
+    <div class="brand-feature-image"><img src="assets/munch-product-enhanced.jpg" alt="Munch Bakery cakes and product packaging" loading="lazy"></div>
+    <div class="brand-feature-copy">
+      <span class="brand-kicker">THE MUNCH COLLECTION</span>
+      <h2>Made to make moments sweeter.</h2>
+      <p>A closer look at the cakes, treats and signature packaging from Munch Bakery.</p>
+    </div>
+  </article>
+  <article class="brand-feature shop-feature">
+    <div class="brand-feature-image"><img src="assets/munch-shop-enhanced.jpg" alt="Munch Bakery storefront with bilingual signage" loading="lazy"></div>
+    <div class="brand-feature-copy">
+      <span class="brand-kicker">OUR BAKERY</span>
+      <h2>Welcome to Munch.</h2>
+      <p>Where our people, craft and everyday bakery operations come together.</p>
+    </div>
+  </article>
+</div>
 <div class="executive-analytics">
 <div class="panel analytics-panel"><div class="panelhead"><h2>Employee Distribution</h2><span class="sub">Live workforce</span></div><div class="distribution-body"><div class="donut" id="departmentDonut"><div><strong id="donutTotal">—</strong><small>Employees</small></div></div><div class="chart-legend" id="departmentLegend"><span class="empty">Loading department data…</span></div></div></div>
 <div class="panel analytics-panel"><div class="panelhead"><h2>Headcount by Location</h2><span class="sub">Active employees</span></div><div class="location-chart" id="locationChart"><span class="empty">Loading location data…</span></div></div>
