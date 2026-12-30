@@ -432,28 +432,61 @@ tr:hover td{background:#f8f8fb}
   #overview .brand-hero{margin:4px 0 15px!important;border-radius:14px!important}
 }
 
-/* Storefront sign correction only: keep the original Munch wordmarks and mask the cupcake medallion */
+/* Storefront sign: clean white fascia with deep-navy Munch wordmarks */
 #overview .brand-hero{position:relative!important}
-#overview .shop-sign-emblem-mask{
+#overview .shop-sign-whiteboard{
   position:absolute;
-  z-index:1;
-  left:72.6%;
-  top:6.25%;
-  width:8.0%;
-  aspect-ratio:1/1;
-  border-radius:50%;
+  z-index:2;
+  left:51.0%;
+  top:2.6%;
+  width:47.6%;
+  height:31.2%;
+  box-sizing:border-box;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:space-evenly;
+  gap:2%;
+  padding:0 2.2%;
+  background:#fff;
+  border:0;
+  color:#0b1140;
   pointer-events:none;
-  background:
-    linear-gradient(90deg,
-      transparent 0 49.35%,
-      rgba(86,66,53,.28) 49.55%,
-      rgba(86,66,53,.28) 50.1%,
-      transparent 50.3% 100%),
-    linear-gradient(180deg,#d8c7b8 0%,#d4c2b3 52%,#d9c8ba 100%);
-  box-shadow:none;
+}
+#overview .shop-sign-whiteboard:before,
+#overview .shop-sign-whiteboard:after{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:rgba(11,17,64,.12);
+}
+#overview .shop-sign-whiteboard:before{left:20%}
+#overview .shop-sign-whiteboard:after{right:20%}
+#overview .shop-sign-wordmark{
+  position:relative;
+  z-index:1;
+  display:block;
+  white-space:nowrap;
+  color:#0b1140;
+  font-family:"Arial Rounded MT Bold","Trebuchet MS",Arial,sans-serif;
+  font-weight:900;
+  line-height:1;
+  letter-spacing:-.055em;
+  text-shadow:0 2px 2px rgba(11,17,64,.10);
+}
+#overview .shop-sign-english{font-size:clamp(18px,4.3vw,58px)}
+#overview .shop-sign-arabic{
+  font-family:Tahoma,Arial,sans-serif;
+  font-size:clamp(20px,4.5vw,60px);
+  letter-spacing:0;
+  font-weight:900;
 }
 @media(max-width:650px){
-  #overview .shop-sign-emblem-mask{width:8.0%}
+  #overview .shop-sign-whiteboard{left:51%;top:2.6%;width:47.6%;height:31.2%;padding:0 1%}
+  #overview .shop-sign-english{font-size:clamp(12px,4.1vw,26px)}
+  #overview .shop-sign-arabic{font-size:clamp(13px,4.3vw,28px)}
 }
 </style>
 </head>
@@ -490,7 +523,10 @@ tr:hover td{background:#f8f8fb}
 <p class="sub">A unified view of employee records, accommodation, compliance and performance.</p>
 <div class="brand-hero" aria-label="Munch Bakery products, storefront and bilingual logo">
   <img src="assets/munch-hero-premium%20(2).webp" alt="Munch Bakery premium product collection, bakery storefront and bilingual Munch logo" loading="eager" fetchpriority="high">
-  <div class="shop-sign-emblem-mask" aria-hidden="true"></div>
+  <div class="shop-sign-whiteboard" aria-label="Munch shop sign">
+    <span class="shop-sign-wordmark shop-sign-english">munch</span>
+    <span class="shop-sign-wordmark shop-sign-arabic" lang="ar" dir="rtl">منش</span>
+  </div>
 </div>
 <div class="stats executive-kpis">
 <button type="button" class="stat stat-button stat-total" data-filter="all"><small>TOTAL EMPLOYEES</small><strong id="total">—</strong><small>Active workforce</small></button>
