@@ -389,6 +389,20 @@ tr:hover td{background:#f8f8fb}
  #overview .stats.executive-kpis>.stat strong{font-size:29px}
 }
 
+
+/* Use the supplied official bilingual Munch logo as the hero centre seal */
+#overview .brand-seal.official-brand-seal{
+  width:150px;height:150px;padding:0;gap:0;
+  overflow:hidden;border:4px solid #f7f1e8;
+  background:#eeece6;box-shadow:0 8px 22px rgba(11,17,64,.22)
+}
+#overview .brand-seal.official-brand-seal img{
+  display:block;width:100%;height:100%;object-fit:cover;border-radius:50%
+}
+@media(max-width:650px){
+ #overview .brand-seal.official-brand-seal{width:88px;height:88px;border-width:3px}
+}
+
 </style>
 </head>
 
@@ -431,10 +445,8 @@ tr:hover td{background:#f8f8fb}
     <img src="assets/munch-shop-enhanced.jpg" alt="Munch Bakery storefront with bilingual Munch signage" loading="eager">
     <div class="hero-photo-label"><span>OUR BAKERY</span><strong>Welcome to Munch.</strong></div>
   </div>
-  <div class="brand-seal" aria-label="Munch Bakery">
-    <span class="seal-mark">✦</span>
-    <strong>Munch Bakery</strong>
-    <small>BAKERY · PEOPLE · OPERATIONS</small>
+  <div class="brand-seal official-brand-seal" aria-label="Official Munch Bakery bilingual logo">
+    <img src="assets/munch-center-logo.webp" alt="Munch Bakery Arabic and English logo">
   </div>
 </div>
 <div class="stats executive-kpis">
