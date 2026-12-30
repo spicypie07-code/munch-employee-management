@@ -403,6 +403,34 @@ tr:hover td{background:#f8f8fb}
  #overview .brand-seal.official-brand-seal{width:88px;height:88px;border-width:3px}
 }
 
+
+/* Single seamless high-resolution Munch brand banner */
+#overview .brand-hero{
+  display:block!important;
+  width:100%;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+  margin:4px 0 20px!important;
+  overflow:hidden!important;
+  border:1px solid #e5d2ad!important;
+  border-radius:22px!important;
+  background:#eeece6!important;
+  box-shadow:0 12px 28px rgba(11,17,64,.10)!important;
+}
+#overview .brand-hero>img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  object-fit:contain!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+}
+@media(max-width:650px){
+  #overview .brand-hero{margin:4px 0 15px!important;border-radius:14px!important}
+}
 </style>
 </head>
 
@@ -436,18 +464,8 @@ tr:hover td{background:#f8f8fb}
 <div class="eyebrow">PEOPLE & OPERATIONS</div>
 <div class="h1">Workforce Overview</div>
 <p class="sub">A unified view of employee records, accommodation, compliance and performance.</p>
-<div class="brand-hero" aria-label="Munch Bakery products and storefront">
-  <div class="brand-hero-photo product-photo">
-    <img src="assets/munch-product-enhanced.jpg" alt="Munch Bakery cakes and signature product packaging" loading="eager">
-    <div class="hero-photo-label"><span>THE MUNCH COLLECTION</span><strong>Made to make moments sweeter.</strong></div>
-  </div>
-  <div class="brand-hero-photo shop-photo">
-    <img src="assets/munch-shop-enhanced.jpg" alt="Munch Bakery storefront with bilingual Munch signage" loading="eager">
-    <div class="hero-photo-label"><span>OUR BAKERY</span><strong>Welcome to Munch.</strong></div>
-  </div>
-  <div class="brand-seal official-brand-seal" aria-label="Official Munch Bakery bilingual logo">
-    <img src="assets/munch-center-logo.webp" alt="Munch Bakery Arabic and English logo">
-  </div>
+<div class="brand-hero" aria-label="Munch Bakery products, storefront and bilingual logo">
+  <img src="assets/munch-hero-premium%20(2).webp" alt="Munch Bakery premium product collection, bakery storefront and bilingual Munch logo" loading="eager" fetchpriority="high">
 </div>
 <div class="stats executive-kpis">
 <button type="button" class="stat stat-button stat-total" data-filter="all"><small>TOTAL EMPLOYEES</small><strong id="total">—</strong><small>Active workforce</small></button>
