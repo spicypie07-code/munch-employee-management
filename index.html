@@ -1669,7 +1669,8 @@ async function loadPublicFiles(){
     list.innerHTML=files.map(file=>{
       const name=String(file.name),path=storagePath(name),url=SUPABASE_URL+"/storage/v1/object/public/"+PUBLIC_FILES_BUCKET+"/"+path;
       const size=file.metadata?.size||file.metadata?.contentLength||0,date=file.updated_at||file.created_at;
-      return '<article class="file-card"><div class="file-icon">'+esc(fileExtension(name))+'</div><div class="file-info"><strong>'+esc(name)+'</strong><small>'+esc(fileSizeLabel(size))+' · '+esc(fileDateLabel(date))+'</small><div class="file-actions"><a href="'+url+'" target="_blank" rel="noopener">View</a><a class="secondary" href="'+url+'?download='+encodeURIComponent(name)+'" rel="noopener">Download</a></div></div></article>';
+      const deleteAction=adminAccessToken?'<button type="button" class="secondary public-file-delete" data-file-path="'+esc(name)+'" style="margin-left:8px">Delete</button>':"";
+      return '<article class="file-card"><div class="file-icon">'+esc(fileExtension(name))+'</div><div class="file-info"><strong>'+esc(name)+'</strong><small>'+esc(fileSizeLabel(size))+' · '+esc(fileDateLabel(date))+'</small><div class="file-actions"><a href="'+url+'" target="_blank" rel="noopener">View</a><a class="secondary" href="'+url+'?download='+encodeURIComponent(name)+'" rel="noopener">Download</a>'+deleteAction+'</div></div></article>';
     }).join("");
   }catch(error){
     count.textContent="Unavailable";
@@ -1680,6 +1681,28 @@ function syncPublicFileAdminControls(){
   const panel=fileEl("filesAdminUpload");
   if(panel)panel.hidden=!adminAccessToken;
 }
+fileEl("publicFileList").addEventListener("click",async event=>{
+  const button=event.target.closest(".public-file-delete");
+  if(!button)return;
+  if(!adminAccessToken){fileEl("publicFileStatus").textContent="Administrator sign-in required.";return;}
+  const name=button.dataset.filePath;
+  if(!name||!confirm('Permanently delete "'+name+'" from the public file library?'))return;
+  const status=fileEl("publicFileStatus");
+  button.disabled=true;button.textContent="Deleting…";status.textContent="Deleting "+name+"…";
+  try{
+    const response=await fetch(SUPABASE_URL+"/storage/v1/object/"+PUBLIC_FILES_BUCKET+"/"+storagePath(name),{
+      method:"DELETE",
+      headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminAccessToken}
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.message||result.error||"Delete failed (HTTP "+response.status+").");
+    status.textContent="Deleted "+name+".";
+    await loadPublicFiles();
+  }catch(error){
+    status.textContent=error.message||"Could not delete the file. Check administrator permissions.";
+    button.disabled=false;button.textContent="Delete";
+  }
+});
 fileEl("publicFileInput").addEventListener("change",async event=>{
   const input=event.target,file=input.files&&input.files[0],status=fileEl("publicFileStatus");
   if(!file)return;
