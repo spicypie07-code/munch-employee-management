@@ -547,7 +547,8 @@ function render() {
   const filtered = employees.filter(employee =>
     (!query ||
       String(employee.name || "").toLowerCase().includes(query) ||
-      String(employee.employee_id || "").toLowerCase().includes(query)) &&
+      String(employee.employee_id || "").toLowerCase().includes(query) ||
+      String(employee.position || "").toLowerCase().includes(query)) &&
     (!location || employee.location === location) &&
     (!department || employee.department === department)
   );
