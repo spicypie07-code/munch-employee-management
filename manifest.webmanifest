@@ -7,15 +7,27 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#eeece6",
   "theme_color": "#0b1140",
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
-      "src": "./assets/munch-center-logo.webp",
+      "src": "./assets/munch-app-icon.svg",
       "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/munch-center-logo.webp",
+      "sizes": "447x447",
       "type": "image/webp",
       "purpose": "any"
     }
