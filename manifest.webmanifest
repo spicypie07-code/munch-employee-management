@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Munch Bakery | People & Operations",
+  "short_name": "Munch Bakery",
+  "description": "Munch Bakery employee and operations dashboard.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#eeece6",
+  "theme_color": "#0b1140",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/munch-center-logo.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
