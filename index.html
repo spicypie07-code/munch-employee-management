@@ -240,7 +240,7 @@ tr:hover td{background:#f8f8fb}
 .legend-name{display:flex;align-items:center;gap:7px}
 .legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
 .legend-value{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
-.location-chart{padding:22px 20px 18px;display:grid;gap:17px;min-height:220px;align-content:center}
+.location-chart{padding:22px 20px 18px;display:grid;gap:17px;min-height:220px;align-content:center}.top-performers{padding:15px 20px 17px;display:grid;gap:12px;min-height:220px;align-content:center}.top-performer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;font:11px Arial,sans-serif;color:#343b55}.top-performer-name{font-weight:700;color:#0b1140;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-performer-amount{font:700 12px Georgia,serif;color:#0b1140;white-space:nowrap}.top-performer-meta{display:flex;align-items:center;gap:8px;color:#72778a;font-size:10px}.top-performer-track{height:7px;border-radius:20px;background:#eff0f3;overflow:hidden;margin-top:5px}.top-performer-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#0b1140,#a0c4df)}.top-performer-rank{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#eeece6;color:#0b1140;font:700 10px Arial;margin-right:6px;flex:0 0 auto}.top-performer-title{display:flex;align-items:center;min-width:0}.top-performer-empty{font:12px Arial,sans-serif;color:#72778a;padding:18px 2px}
 .location-row{display:grid;grid-template-columns:110px minmax(40px,1fr) 28px;align-items:center;gap:10px;font:11px Arial;color:#4c5367}
 .location-track{height:13px;border-radius:20px;background:#f0f0f2;overflow:hidden}
 .location-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#0b1140,#7188b7)}
@@ -647,7 +647,7 @@ tr:hover td{background:#f8f8fb}
 <button type="button" class="stat stat-button stat-occasion" data-department="Occasion Cake"><small>OCCASION CAKE</small><strong id="occasion">—</strong><small>Team members</small></button>
 </div>
 <div class="executive-analytics">
-<div class="panel analytics-panel"><div class="panelhead"><h2>Employee Distribution</h2><span class="sub">Live workforce</span></div><div class="distribution-body"><div class="donut" id="departmentDonut"><div><strong id="donutTotal">—</strong><small>Employees</small></div></div><div class="chart-legend" id="departmentLegend"><span class="empty">Loading department data…</span></div></div></div>
+<div class="panel analytics-panel"><div class="panelhead"><h2>Top 5 Employee Performance</h2><span class="sub" id="topEmployeeMonth">Latest available month</span></div><div class="top-performers" id="topEmployeePerformance"><span class="empty">Loading employee performance…</span></div></div>
 <div class="panel analytics-panel"><div class="panelhead"><h2>Headcount by Location</h2><span class="sub">Active employees</span></div><div class="location-chart" id="locationChart"><span class="empty">Loading location data…</span></div></div>
 </div>
 
@@ -1015,6 +1015,41 @@ function renderExecutiveCharts() {
   if(locationChart) locationChart.innerHTML=locationCounts.map(([name,count])=>'<div class="location-row"><span>'+esc(name)+'</span><div class="location-track"><div class="location-fill" style="width:'+Math.round(count/max*100)+'%"></div></div><strong>'+count+'</strong></div>').join("");
 }
 
+async function loadTopEmployeePerformance() {
+  const panel = document.getElementById("topEmployeePerformance");
+  const monthLabel = document.getElementById("topEmployeeMonth");
+  if (!panel) return;
+  panel.innerHTML = '<span class="empty">Loading employee performance…</span>';
+  try {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/viewer_top_employee_order_performance", {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_month: null }),
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Performance data HTTP " + response.status);
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("Unexpected performance response.");
+    if (!rows.length) {
+      panel.innerHTML = '<div class="top-performer-empty">No employee order data is available for the latest uploaded month.</div>';
+      if (monthLabel) monthLabel.textContent = "No monthly data";
+      return;
+    }
+    const maxAmount = Math.max(1, ...rows.map(row => Number(row.total_amount) || 0));
+    panel.innerHTML = rows.map((row, index) => {
+      const amount = Number(row.total_amount) || 0;
+      const orders = Number(row.order_count) || 0;
+      const width = Math.max(3, amount / maxAmount * 100);
+      return '<div class="top-performer"><div class="top-performer-title"><span class="top-performer-rank">' + (index + 1) + '</span><span class="top-performer-name">' + esc(row.employee_name) + '</span></div><strong class="top-performer-amount">SAR ' + amount.toLocaleString("en-SA", {minimumFractionDigits:2, maximumFractionDigits:2}) + '</strong><div class="top-performer-meta"><span>' + orders + ' orders</span><span>·</span><span>Order total</span></div><div class="top-performer-track"><div class="top-performer-fill" style="width:' + width.toFixed(1) + '%"></div></div></div>';
+    }).join("");
+    if (monthLabel) monthLabel.textContent = "Latest uploaded month";
+  } catch (error) {
+    panel.innerHTML = '<div class="top-performer-empty">Employee performance is temporarily unavailable.</div>';
+    if (monthLabel) monthLabel.textContent = "Data unavailable";
+    console.error("Top employee performance:", error);
+  }
+}
+
 function showError(message) {
   document.getElementById("sync").textContent = "SUPABASE CONNECTION ERROR";
   document.getElementById("tbody").innerHTML =
@@ -1089,6 +1124,7 @@ async function loadEmployees() {
     document.getElementById("occasion").textContent =
       employees.filter(e => e.department === "Occasion Cake").length;
     renderExecutiveCharts();
+    await loadTopEmployeePerformance();
     document.getElementById("reportTotal").textContent = employees.length;
     document.getElementById("reportJeddah").textContent = employees.filter(e => e.location === "Jeddah Factory").length;
     document.getElementById("reportRiyadh").textContent = employees.filter(e => e.location === "Riyadh Factory").length;
