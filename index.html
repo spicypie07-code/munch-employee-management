@@ -731,6 +731,14 @@ tr:hover td{background:#f8f8fb}
   <div class="panelhead"><h2>Private Admin Files</h2><span id="privateFileCount" class="sub">Administrator only</span></div>
   <div style="padding:16px 18px">
     <p class="sub">Confidential files in this library are private. Only the signed-in Munch administrator can list, open, download, upload or delete them.</p>
+    <div style="padding:14px;border:1px solid #d8d5cc;border-radius:10px;background:#faf9f6;margin-bottom:14px">
+      <h3 style="margin:0 0 6px;color:#0b1140">Monthly Employee Order Import</h3>
+      <p class="sub">Upload one monthly orders CSV once. Every matched employee profile updates automatically. Re-uploading the same file skips existing order numbers.</p>
+      <label class="btn" for="employeeOrderBulkInput" style="display:inline-block;cursor:pointer">＋ Import Monthly Orders CSV</label>
+      <input id="employeeOrderBulkInput" type="file" accept=".csv,text/csv" hidden>
+      <p id="employeeOrderBulkStatus" class="admin-status" role="status" aria-live="polite">Required columns: Order Number, Assigned Decorator, Delivery Date, Total.</p>
+      <div id="employeeOrderBulkSummary" class="sub"></div>
+    </div>
     <label class="btn" for="privateFileInput" style="display:inline-block;cursor:pointer">＋ Upload Private File</label>
     <input id="privateFileInput" type="file" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.ppt,.pptx" hidden>
     <p id="privateFileStatus" class="admin-status" role="status" aria-live="polite">Allowed: Excel, CSV, PDF, Word and PowerPoint · Maximum 25 MB per file.</p>
@@ -906,8 +914,8 @@ tr:hover td{background:#f8f8fb}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="eyebrow">EMPLOYEE RECORD</div><h2 id="employeeProfileTitle" style="margin:4px 0;color:#0b1140">Employee Profile</h2></div><button class="btn btn-secondary" id="employeeProfileClose" type="button">Close</button></div>
     <div id="employeeProfileContent" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px"></div>
     <section id="employeeOrderPerformance" hidden style="margin-top:20px;padding:16px;background:#fff;border:1px solid #ddd8ce;border-radius:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">MONTHLY ORDER PERFORMANCE</div><h3 style="margin:4px 0;color:#0b1140">December 2026</h3></div><button class="btn btn-secondary" id="employeeOrderImportButton" type="button">Import December CSV</button><input id="employeeOrderImportInput" type="file" accept=".csv,text/csv" hidden></div>
-      <p id="employeeOrderImportStatus" class="admin-status" role="status">Admin-only business performance. Order value uses the CSV Total column.</p>
+      <div><div class="eyebrow">MONTHLY ORDER PERFORMANCE</div><h3 style="margin:4px 0;color:#0b1140">December 2026</h3></div>
+      <p id="employeeOrderImportStatus" class="admin-status" role="status">Admin-only business performance. Upload the monthly CSV once from Workspace → Private Admin Files.</p>
       <div id="employeeOrderSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0"></div>
       <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:460px"><thead><tr><th style="text-align:left;padding:8px">Date</th><th style="text-align:left;padding:8px">Order No.</th><th style="text-align:right;padding:8px">Total (SAR)</th></tr></thead><tbody id="employeeOrderRows"><tr><td colspan="3" class="empty">Loading order history…</td></tr></tbody></table></div>
     </section>
@@ -1817,26 +1825,39 @@ async function loadEmployeeOrderPerformance(employeeId){
     body.innerHTML=rows.length?rows.map(r=>'<tr><td style="padding:8px;border-top:1px solid #eee">'+dateFmt(r.delivery_date)+'</td><td style="padding:8px;border-top:1px solid #eee">'+esc(r.order_number)+'</td><td style="padding:8px;text-align:right;border-top:1px solid #eee">'+Number(r.total||0).toLocaleString("en-SA",{minimumFractionDigits:2,maximumFractionDigits:2})+'</td></tr>').join(""):'<tr><td colspan="3" class="empty">No December orders linked to this employee yet.</td></tr>';
   }catch(err){body.innerHTML='<tr><td colspan="3" class="empty">'+esc(err.message)+'</td></tr>';}
 }
-document.getElementById("employeeOrderImportButton").addEventListener("click",()=>document.getElementById("employeeOrderImportInput").click());
-document.getElementById("employeeOrderImportInput").addEventListener("change",async event=>{
-  const file=event.target.files?.[0],status=document.getElementById("employeeOrderImportStatus");if(!file||!adminAccessToken)return;
-  const button=document.getElementById("employeeOrderImportButton");button.disabled=true;status.textContent="Importing orders securely…";
-  try{
-    const parsed=parseCsv(await file.text());if(!parsed.length)throw new Error("CSV is empty.");
-    const required=["order_number","assigned_decorator","delivery_date","total"];const missing=required.filter(k=>!Object.prototype.hasOwnProperty.call(parsed[0],k));if(missing.length)throw new Error("Missing required columns: "+missing.join(", "));
-    const payload=parsed.map(r=>{
-      const name=String(r.assigned_decorator||"").trim(),key=orderNameKey(name),employeeId=ORDER_NAME_TO_EMPLOYEE[key]||null;
-      return {order_number:String(r.order_number||"").trim(),employee_id:employeeId,assigned_decorator:name,branch:r.branch||null,internal_branch_name:r.internal_branch_name||null,delivery_date:orderDateIso(r.delivery_date),subtotal:r.subtotal===""?null:Number(r.subtotal),total:Number(r.total),source_month:ORDER_MONTH};
-    }).filter(r=>r.order_number&&r.assigned_decorator&&Number.isFinite(r.total)&&r.total>=0);
-    if(!payload.length)throw new Error("No valid order rows found.");
-    let inserted=0;for(let i=0;i<payload.length;i+=75){
-      const batch=payload.slice(i,i+75),res=await fetch(SUPABASE_URL+"/rest/v1/employee_order_performance?on_conflict=order_number",{method:"POST",headers:appraisalHeaders({Prefer:"resolution=ignore-duplicates,return=representation"}),body:JSON.stringify(batch)});
-      const data=await res.json().catch(()=>[]);if(!res.ok)throw new Error(data.message||data.details||("Import failed HTTP "+res.status));inserted+=Array.isArray(data)?data.length:0;
-    }
-    status.textContent="Import complete: "+inserted+" new orders added; "+(payload.length-inserted)+" duplicate order numbers skipped. Names without an employee match remain unlinked for review.";
-    status.className="admin-status success";await loadEmployeeOrderPerformance(currentProfileEmployeeId);
-  }catch(err){status.textContent=err.message||"Import failed.";status.className="admin-status error";}
-  finally{button.disabled=false;event.target.value="";}
+
+async function importMonthlyEmployeeOrders(file){
+  const status=document.getElementById("employeeOrderBulkStatus"),summary=document.getElementById("employeeOrderBulkSummary");
+  if(!adminAccessToken)throw new Error("Administrator sign-in required.");
+  status.className="admin-status";status.textContent="Reading and validating CSV…";summary.textContent="";
+  const parsed=parseCsv(await file.text());if(!parsed.length)throw new Error("CSV is empty.");
+  const required=["order_number","assigned_decorator","delivery_date","total"],missing=required.filter(k=>!Object.prototype.hasOwnProperty.call(parsed[0],k));
+  if(missing.length)throw new Error("Missing required columns: "+missing.join(", "));
+  const payload=parsed.map((r,index)=>{
+    const name=String(r.assigned_decorator||"").trim(),employeeId=ORDER_NAME_TO_EMPLOYEE[orderNameKey(name)]||null;
+    const orderNo=String(r.order_number||"").trim(),date=orderDateIso(r.delivery_date),total=Number(String(r.total||"").replace(/,/g,""));
+    if(!orderNo||!name||!date||!Number.isFinite(total)||total<0)throw new Error("Invalid order data on CSV row "+(index+2)+". Check order number, decorator, date and total.");
+    return {order_number:orderNo,employee_id:employeeId,assigned_decorator:name,branch:r.branch||null,internal_branch_name:r.internal_branch_name||null,delivery_date:date,subtotal:r.subtotal===""?null:Number(String(r.subtotal).replace(/,/g,"")),total,source_month:ORDER_MONTH};
+  });
+  const unique=new Set();for(const r of payload){if(unique.has(r.order_number))throw new Error("Duplicate Order Number inside this CSV: "+r.order_number);unique.add(r.order_number);}
+  const otherMonth=payload.filter(r=>r.delivery_date.slice(0,7)!==ORDER_MONTH.slice(0,7));if(otherMonth.length)throw new Error("This importer is configured for December 2026; "+otherMonth.length+" rows have a different delivery month.");
+  const unmatched=[...new Set(payload.filter(r=>!r.employee_id).map(r=>r.assigned_decorator))];
+  let inserted=0;for(let i=0;i<payload.length;i+=75){
+    const response=await fetch(SUPABASE_URL+"/rest/v1/employee_order_performance?on_conflict=order_number",{method:"POST",headers:appraisalHeaders({Prefer:"resolution=ignore-duplicates,return=representation"}),body:JSON.stringify(payload.slice(i,i+75))});
+    const data=await response.json().catch(()=>[]);if(!response.ok)throw new Error(data.message||data.details||("Import failed HTTP "+response.status));inserted+=Array.isArray(data)?data.length:0;
+  }
+  const skipped=payload.length-inserted;
+  status.textContent="Import complete: "+inserted+" new orders saved; "+skipped+" existing order numbers skipped.";
+  status.className="admin-status success";
+  summary.textContent=payload.length+" rows processed · "+unmatched.length+" unmatched decorator name(s)"+(unmatched.length?": "+unmatched.join(", "):"")+" · "+payload.length+" CSV rows checked.";
+  if(currentProfileEmployeeId)await loadEmployeeOrderPerformance(currentProfileEmployeeId);
+  return {inserted,skipped,unmatched:unmatched.length};
+}
+document.getElementById("employeeOrderBulkInput").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];if(!file)return;const input=event.target,status=document.getElementById("employeeOrderBulkStatus");
+  const label=document.querySelector('label[for="employeeOrderBulkInput"]');if(label)label.style.pointerEvents="none";
+  try{await importMonthlyEmployeeOrders(file);}catch(error){status.textContent=error.message||"Import failed.";status.className="admin-status error";}
+  finally{if(label)label.style.pointerEvents="";input.value="";}
 });
 
 document.getElementById("employeeProfileClose").addEventListener("click",()=>document.getElementById("employeeProfileModal").hidden=true);
