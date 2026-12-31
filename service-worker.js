@@ -38,10 +38,11 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
-        .then(response => {
+         .then(async response => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(APP_ENTRY, copy));
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(APP_ENTRY, copy);
           }
           return response;
         })
@@ -53,10 +54,11 @@ self.addEventListener("fetch", event => {
   if (url.pathname.includes("/assets/")) {
     event.respondWith(
       caches.match(request).then(cached => {
-        const fresh = fetch(request).then(response => {
+        const fresh = fetch(request).then(async response => {
           if (response && response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, copy);
           }
           return response;
         });
