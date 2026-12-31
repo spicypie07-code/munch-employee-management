@@ -1931,7 +1931,7 @@ fileEl("privateFileInput").addEventListener("change",async event=>{
   const ext=(file.name.split(".").pop()||"").toLowerCase();
   if(!PUBLIC_FILE_EXTENSIONS.has(ext)){status.textContent="This file type is not allowed. Choose Excel, CSV, PDF, Word or PowerPoint.";input.value="";return;}
   if(file.size>PUBLIC_FILE_MAX_BYTES){status.textContent="File is larger than 25 MB. Choose a smaller file.";input.value="";return;}
-  const safeName=file.name.trim().replace(/[^a-zA-Z0-9._ -]/g,"_").replace(/\\s+/g,"_");
+  const safeName=file.name.trim().replace(/[^a-zA-Z0-9._ -]/g,"_").replace(/\s+/g,"_");
   const path=Date.now()+"_"+safeName;
   const label=fileEl("privateAdminFilesPanel").querySelector('label[for="privateFileInput"]');
   label.style.opacity=".6";status.textContent="Uploading private file…";
