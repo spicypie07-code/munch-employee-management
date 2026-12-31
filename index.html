@@ -647,7 +647,7 @@ tr:hover td{background:#f8f8fb}
 <button type="button" class="stat stat-button stat-occasion" data-department="Occasion Cake"><small>OCCASION CAKE</small><strong id="occasion">—</strong><small>Team members</small></button>
 </div>
 <div class="executive-analytics">
-<div class="panel analytics-panel"><div class="panelhead"><h2>Top 5 Employee Performance</h2><span class="sub" id="topEmployeeMonth">Latest available month</span></div><div class="top-performers" id="topEmployeePerformance"><span class="empty">Loading employee performance…</span></div></div>
+<div class="panel analytics-panel"><div class="panelhead" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>Top 5 Employee Performance</h2><div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><select id="topEmployeeLocation" aria-label="Filter employee performance by location" style="max-width:155px;padding:7px 9px;border:1px solid #d8d5cc;border-radius:8px;background:#fff;color:#0b1140;font:11px Arial,sans-serif"><option value="All">All Employees</option><option value="Riyadh Factory">Riyadh</option><option value="Jeddah Factory">Jeddah</option></select><span class="sub" id="topEmployeeMonth">Latest uploaded month</span></div></div><div class="top-performers" id="topEmployeePerformance"><span class="empty">Loading employee performance…</span></div></div>
 <div class="panel analytics-panel"><div class="panelhead"><h2>Headcount by Location</h2><span class="sub">Active employees</span></div><div class="location-chart" id="locationChart"><span class="empty">Loading location data…</span></div></div>
 </div>
 
@@ -1015,6 +1015,8 @@ function renderExecutiveCharts() {
   if(locationChart) locationChart.innerHTML=locationCounts.map(([name,count])=>'<div class="location-row"><span>'+esc(name)+'</span><div class="location-track"><div class="location-fill" style="width:'+Math.round(count/max*100)+'%"></div></div><strong>'+count+'</strong></div>').join("");
 }
 
+document.getElementById("topEmployeeLocation")?.addEventListener("change", loadTopEmployeePerformance);
+
 async function loadTopEmployeePerformance() {
   const panel = document.getElementById("topEmployeePerformance");
   const monthLabel = document.getElementById("topEmployeeMonth");
@@ -1024,7 +1026,7 @@ async function loadTopEmployeePerformance() {
     const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/viewer_top_employee_order_performance", {
       method: "POST",
       headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_month: null }),
+      body: JSON.stringify({ p_month: null, p_location: document.getElementById("topEmployeeLocation")?.value || "All" }),
       cache: "no-store"
     });
     if (!response.ok) throw new Error("Performance data HTTP " + response.status);
