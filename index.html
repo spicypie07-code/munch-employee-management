@@ -905,6 +905,12 @@ tr:hover td{background:#f8f8fb}
   <div style="max-width:820px;margin:4vh auto;background:#eeece6;border-radius:16px;padding:22px;box-shadow:0 20px 60px #0005">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="eyebrow">EMPLOYEE RECORD</div><h2 id="employeeProfileTitle" style="margin:4px 0;color:#0b1140">Employee Profile</h2></div><button class="btn btn-secondary" id="employeeProfileClose" type="button">Close</button></div>
     <div id="employeeProfileContent" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px"></div>
+    <section id="employeeOrderPerformance" hidden style="margin-top:20px;padding:16px;background:#fff;border:1px solid #ddd8ce;border-radius:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">MONTHLY ORDER PERFORMANCE</div><h3 style="margin:4px 0;color:#0b1140">December 2026</h3></div><button class="btn btn-secondary" id="employeeOrderImportButton" type="button">Import December CSV</button><input id="employeeOrderImportInput" type="file" accept=".csv,text/csv" hidden></div>
+      <p id="employeeOrderImportStatus" class="admin-status" role="status">Admin-only business performance. Order value uses the CSV Total column.</p>
+      <div id="employeeOrderSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0"></div>
+      <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:460px"><thead><tr><th style="text-align:left;padding:8px">Date</th><th style="text-align:left;padding:8px">Order No.</th><th style="text-align:right;padding:8px">Total (SAR)</th></tr></thead><tbody id="employeeOrderRows"><tr><td colspan="3" class="empty">Loading order history…</td></tr></tbody></table></div>
+    </section>
     <div id="employeeAccommodationEditor" hidden style="margin-top:20px;padding:16px;background:#fff;border:1px solid #d8d5cc;border-radius:12px"><h3 style="margin-top:0;color:#0b1140">Accommodation</h3><p class="sub">Admin-only. Room and bed assignments are saved to existing accommodation records.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><label>Living status<select id="profileLivingStatus"><option value="Resident">Company Accommodation</option><option value="Outside">Outside</option></select></label><label>Room number<input id="profileRoomNumber" inputmode="numeric"></label><label>Bed number<input id="profileBedNumber" inputmode="numeric"></label></div><button class="btn" id="profileSaveAccommodation" type="button" style="margin-top:12px">Save Accommodation</button><p id="profileAccommodationStatus" class="admin-status" role="status"></p></div>
     <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" id="employeeProfileEdit" type="button" hidden>Edit Profile</button></div>
   </div>
@@ -1784,8 +1790,55 @@ function openEmployeeProfile(employeeId){
   const outside=document.getElementById("profileLivingStatus").value==="Outside";document.getElementById("profileRoomNumber").disabled=outside;document.getElementById("profileBedNumber").disabled=outside;
   document.getElementById("profileAccommodationStatus").textContent="";
   document.getElementById("employeeProfileModal").hidden=false;
+  const perf=document.getElementById("employeeOrderPerformance");perf.hidden=!isAdmin;if(isAdmin)loadEmployeeOrderPerformance(currentProfileEmployeeId);
 }
 document.getElementById("tbody").addEventListener("click",event=>{const button=event.target.closest("[data-open-employee-profile]");if(button)openEmployeeProfile(button.dataset.openEmployeeProfile);});
+
+const ORDER_MONTH = "2026-12-01";
+const ORDER_NAME_TO_EMPLOYEE = {
+  "adonis hipolito":"9126","alvin dungca":"20173","benjie dungog":"3245","edgie tagalog":"9167",
+  "gilbert pastiteo":"9169","jezreel abellar":"53028","john louie":"9166","john michael":"53061",
+  "jonhel pallasigue":"9164","juriel magno":"9171","mark rouie":"9165","nikki galang":"53060",
+  "rizwan ansari":"9163","ronaldo ocmer":"3131","ronie bryan":"9140","ronie pineda":"53062",
+  "shadab alam":"52019","teddy sia":"3084"
+};
+function orderNameKey(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");}
+function orderDateIso(value){const s=String(value||"").trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);if(!m)throw new Error("Invalid Delivery Date: "+s);return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");}
+async function loadEmployeeOrderPerformance(employeeId){
+  const status=document.getElementById("employeeOrderImportStatus"),summary=document.getElementById("employeeOrderSummary"),body=document.getElementById("employeeOrderRows");
+  if(!adminAccessToken)return;
+  summary.innerHTML="";body.innerHTML='<tr><td colspan="3" class="empty">Loading order history…</td></tr>';
+  try{
+    const url=SUPABASE_URL+"/rest/v1/employee_order_performance?select=order_number,delivery_date,total&employee_id=eq."+encodeURIComponent(employeeId)+"&source_month=eq."+ORDER_MONTH+"&order=delivery_date.asc,order_number.asc";
+    const res=await fetch(url,{headers:appraisalHeaders(),cache:"no-store"}),rows=await res.json().catch(()=>[]);
+    if(!res.ok)throw new Error(rows.message||"Could not load monthly order performance.");
+    const total=rows.reduce((s,r)=>s+Number(r.total||0),0);
+    summary.innerHTML=[["Total orders",rows.length],["Business total","SAR "+total.toLocaleString("en-SA",{minimumFractionDigits:2,maximumFractionDigits:2})],["Average order","SAR "+(rows.length?total/rows.length:0).toLocaleString("en-SA",{minimumFractionDigits:2,maximumFractionDigits:2})]].map(([k,v])=>'<div style="padding:12px;background:#eeece6;border-radius:9px"><small style="display:block;color:#666">'+esc(k)+'</small><strong style="display:block;color:#0b1140;margin-top:5px">'+esc(v)+'</strong></div>').join("");
+    body.innerHTML=rows.length?rows.map(r=>'<tr><td style="padding:8px;border-top:1px solid #eee">'+dateFmt(r.delivery_date)+'</td><td style="padding:8px;border-top:1px solid #eee">'+esc(r.order_number)+'</td><td style="padding:8px;text-align:right;border-top:1px solid #eee">'+Number(r.total||0).toLocaleString("en-SA",{minimumFractionDigits:2,maximumFractionDigits:2})+'</td></tr>').join(""):'<tr><td colspan="3" class="empty">No December orders linked to this employee yet.</td></tr>';
+  }catch(err){body.innerHTML='<tr><td colspan="3" class="empty">'+esc(err.message)+'</td></tr>';}
+}
+document.getElementById("employeeOrderImportButton").addEventListener("click",()=>document.getElementById("employeeOrderImportInput").click());
+document.getElementById("employeeOrderImportInput").addEventListener("change",async event=>{
+  const file=event.target.files?.[0],status=document.getElementById("employeeOrderImportStatus");if(!file||!adminAccessToken)return;
+  const button=document.getElementById("employeeOrderImportButton");button.disabled=true;status.textContent="Importing orders securely…";
+  try{
+    const parsed=parseCsv(await file.text());if(!parsed.length)throw new Error("CSV is empty.");
+    const required=["order_number","assigned_decorator","delivery_date","total"];const missing=required.filter(k=>!Object.prototype.hasOwnProperty.call(parsed[0],k));if(missing.length)throw new Error("Missing required columns: "+missing.join(", "));
+    const payload=parsed.map(r=>{
+      const name=String(r.assigned_decorator||"").trim(),key=orderNameKey(name),employeeId=ORDER_NAME_TO_EMPLOYEE[key]||null;
+      return {order_number:String(r.order_number||"").trim(),employee_id:employeeId,assigned_decorator:name,branch:r.branch||null,internal_branch_name:r.internal_branch_name||null,delivery_date:orderDateIso(r.delivery_date),subtotal:r.subtotal===""?null:Number(r.subtotal),total:Number(r.total),source_month:ORDER_MONTH};
+    }).filter(r=>r.order_number&&r.assigned_decorator&&Number.isFinite(r.total)&&r.total>=0);
+    if(!payload.length)throw new Error("No valid order rows found.");
+    let inserted=0;for(let i=0;i<payload.length;i+=75){
+      const batch=payload.slice(i,i+75),res=await fetch(SUPABASE_URL+"/rest/v1/employee_order_performance?on_conflict=order_number",{method:"POST",headers:appraisalHeaders({Prefer:"resolution=ignore-duplicates,return=representation"}),body:JSON.stringify(batch)});
+      const data=await res.json().catch(()=>[]);if(!res.ok)throw new Error(data.message||data.details||("Import failed HTTP "+res.status));inserted+=Array.isArray(data)?data.length:0;
+    }
+    status.textContent="Import complete: "+inserted+" new orders added; "+(payload.length-inserted)+" duplicate order numbers skipped. Names without an employee match remain unlinked for review.";
+    status.className="admin-status success";await loadEmployeeOrderPerformance(currentProfileEmployeeId);
+  }catch(err){status.textContent=err.message||"Import failed.";status.className="admin-status error";}
+  finally{button.disabled=false;event.target.value="";}
+});
+
 document.getElementById("employeeProfileClose").addEventListener("click",()=>document.getElementById("employeeProfileModal").hidden=true);
 document.getElementById("employeeProfileModal").addEventListener("click",event=>{if(event.target.id==="employeeProfileModal")event.currentTarget.hidden=true;});
 document.getElementById("employeeProfileEdit").addEventListener("click",()=>{const row=adminEmployeeRows.find(x=>String(x.employee_id)===currentProfileEmployeeId);if(!row||!adminAccessToken)return;document.getElementById("employeeProfileModal").hidden=true;openEmployeeEditor("edit",row);});
