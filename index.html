@@ -605,7 +605,6 @@ tr:hover td{background:#f8f8fb}
 <button class="navitem active" data-page="overview">▦ Executive Overview</button>
 <button class="navitem" data-page="employees">▤ Employee Directory</button>
 <button class="navitem" data-page="rooms">⌂ Room Matrix</button>
-<button class="navitem" data-page="residents">▥ Resident Directory</button>
 <button class="navitem" data-page="outside">⌖ Outside Staff</button>
 <button class="navitem" data-page="monthly-performance">▤ Monthly Performance</button>
 <button class="navitem" data-page="files">▣ Important Files</button>
@@ -699,11 +698,7 @@ tr:hover td{background:#f8f8fb}
 <div class="panel"><div class="panelhead"><h2>Room occupancy</h2><span id="roomCount" class="sub">Loading…</span></div><div class="tablewrap"><table><thead><tr><th>ROOM</th><th>BED</th><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>LOCATION</th><th>MOBILE</th></tr></thead><tbody id="roomBody"><tr><td colspan="6" class="empty">Loading accommodation…</td></tr></tbody></table></div></div>
 </section>
 
-<section id="residents" class="section">
-<div class="eyebrow">ACCOMMODATION</div><div class="h1">Resident Directory</div>
-<p class="sub">Employees living in company accommodation.</p>
-<div class="panel"><div class="panelhead"><h2>Residents</h2><span id="residentCount" class="sub">Loading…</span></div><div class="tablewrap"><table><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>LOCATION</th><th>ROOM</th><th>BED</th><th>MOBILE</th><th>IQAMA / ID</th></tr></thead><tbody id="residentBody"><tr><td colspan="7" class="empty">Loading residents…</td></tr></tbody></table></div></div>
-</section>
+
 
 <section id="outside" class="section">
 <div class="eyebrow">WORKFORCE</div><div class="h1">Outside Staff</div>
@@ -1115,7 +1110,7 @@ async function loadEmployees() {
 /* Public accommodation directory. The RPC must expose only the fields approved for public viewing. */
 let accommodationRows = [];
 async function loadAccommodation() {
-  const ids = ["roomBody", "residentBody", "outsideBody"];
+  const ids = ["roomBody", "outsideBody"];
   try {
     const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/viewer_accommodation", {
       method: "POST",
@@ -1149,15 +1144,12 @@ async function loadAccommodation() {
     const outside = rowsWithContacts.filter(x => String(x.living_status || "").toLowerCase() === "outside");
     const byRoom = residents.slice().sort((a,b) => Number(a.room_number)-Number(b.room_number) || Number(a.bed_number)-Number(b.bed_number));
     document.getElementById("roomCount").textContent = residents.length + " residents · " + new Set(residents.map(x=>x.room_number)).size + " rooms";
-    document.getElementById("residentCount").textContent = residents.length + " residents";
     document.getElementById("outsideCount").textContent = outside.length + " employees";
     document.getElementById("roomBody").innerHTML = byRoom.length ? byRoom.map(x=>'<tr><td>'+esc(x.room_number)+'</td><td>'+esc(x.bed_number)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.employee_id)+'</td><td>'+esc(x.location)+'</td><td>'+esc(x.contact_number)+'</td></tr>').join("") : '<tr><td colspan="6" class="empty">No resident room assignments returned.</td></tr>';
-    document.getElementById("residentBody").innerHTML = residents.length ? residents.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.employee_id)+'</td><td>'+esc(x.location)+'</td><td>'+esc(x.room_number)+'</td><td>'+esc(x.bed_number)+'</td><td>'+esc(x.contact_number)+'</td><td>'+esc(maskIqama(x.iqama_number))+'</td></tr>').join("") : '<tr><td colspan="7" class="empty">No residents returned.</td></tr>';
     document.getElementById("outsideBody").innerHTML = outside.length ? outside.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.employee_id)+'</td><td>'+esc(x.location)+'</td><td>'+esc(x.department)+'</td><td>'+esc(x.contact_number)+'</td><td>'+esc(maskIqama(x.iqama_number))+'</td></tr>').join("") : '<tr><td colspan="6" class="empty">No outside staff returned.</td></tr>';
   } catch(error) {
     for (const id of ids) document.getElementById(id).innerHTML = '<tr><td colspan="7" class="empty">'+esc(error.message || "Accommodation data unavailable")+'</td></tr>';
     document.getElementById("roomCount").textContent = "Unavailable";
-    document.getElementById("residentCount").textContent = "Unavailable";
     document.getElementById("outsideCount").textContent = "Unavailable";
   }
 }
